@@ -35,3 +35,8 @@ National household stock allocation, state enterprise naming and facility regist
 
 ## v0.9.5
 Expanded technology and facility catalogues, administrative tax and operating modifiers, dedicated province and city views, bounded productivity bonuses. Regional GDP and employment are population-share estimates, not independent regional accounts. New urban services have capacity counters; not all affect the simulation yet. Existing enterprise ownership remains unchanged. Browser visual testing pending.
+
+## v0.9.6 — Corporate Finance & Military Modernization
+Extract into the repository root. No build required. Run npm test.
+Industry shows monthly estimated results at transfer prices. Costs include inputs, 65% of positive value added for wages, fixed overhead and estimated business tax. The macro budget already includes business tax. Only dividends credit the treasury. The default payout is 25% of current profit after prior losses. Retained earnings are accounting balances.
+Arsenal & Showcase tracks actual deliveries and funded output. Imports use the existing abstract category price and supplier rules, without historical supplier restrictions. Unclassified reserves are consumed or exported first, then older models. Production selects one model per category across all enabled factories. Legacy milestones do not grant extra stock. Existing saves initialize the additional fields during play.
