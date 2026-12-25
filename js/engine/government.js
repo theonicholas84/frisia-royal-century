@@ -1,0 +1,5 @@
+export const DIRECTIONS={reconstruction:'National Reconstruction',industry:'Industrial Expansion',welfare:'Social Welfare',trade:'Free Trade'};
+export const newGovernment=()=>({direction:'reconstruction',support:62,changedTurn:-6});
+export function chooseDirection(s,d){const g=s.government||newGovernment();if(!Object.hasOwn(DIRECTIONS,d)||s.turn-g.changedTurn<6)throw Error('Invalid direction or six-month cooldown');return {...s,government:{...g,direction:d,changedTurn:s.turn}};}
+const clamp=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;
+export function governmentMonth(s){const g=s.government||newGovernment(),r=s.economy.last,c=r.needsCoverage;const bonus=g.direction==='welfare'?(c-.65)*1.5:g.direction==='industry'?(18.2-s.unemployment)*.15:g.direction==='trade'?Math.max(-1,Math.min(1,(r.exports-r.imports)/4e6)):s.urban.queue.length>0?.4:0;const approval=clamp(s.approval+(c-.75)*2+(18.2-s.unemployment)*.08+bonus);return {...s,approval,stability:clamp(s.stability+(approval-60)*.025-(r.emergency>0?.5:0)),government:{...g,support:clamp(g.support+(approval-g.support)*.08)}};}

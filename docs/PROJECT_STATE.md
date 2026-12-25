@@ -43,3 +43,6 @@ Known limitations:
 All macro rates/quantities are fictional balancing parameters. Annual GDP shown is monthly annualized run rate, not trailing-year GDP. Unmodeled sectors and residual workforce held constant. Tax bases are GDP wage/profit proxies (65/35), not actual household or company accounts. Only tracked public trade included; no private transactions, taxes on actual company profits, wage market, trade partners, monetary policy or demographic growth. Supply scaling is still pilot-sized; CPI may move sharply and existing basic needs quantities are not calibrated. Public operations use fixed rate; voluntary debt ceiling 150% GDP excludes emergency borrowing; no default model. Existing approximate geography unchanged.
 
 Testing: 22/22 Node automated tests passed, syntax checked. Includes 120 monthly turns, cash-flow reconciliation, legacy initialization, fiscal response, industry shutdown, emergency financing and earlier regression tests. Browser smoke test attempted but Chromium binary unavailable; actual UI/layout and IndexedDB upgrade interaction still require deployment testing.
+
+## Current release v0.5.0
+Royal Council and fixed USD presentation implemented. Internal FM save units unchanged. Next: Diplomacy.

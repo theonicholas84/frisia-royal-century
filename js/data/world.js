@@ -9,5 +9,5 @@ export const CITIES=[['Aurich',196,99],['Emden',142,129],['Leer',190,171],['Wilh
 export const DISPATCHES=[
 {id:'reconstruction',title:'Reconstruction of Emden and Wilhelmshaven',body:'The harbours lie damaged. The Cabinet asks which work should be studied first.',options:['Survey Emden first','Survey Wilhelmshaven first','Survey both together']},
 {id:'un',title:'Delegation to the United Nations',body:'Frisia must appoint its delegation.',options:['Career diplomats','Parliamentary delegation','Defer the appointment']},
-{id:'debt',title:'Ministry of Finance: Debt and Treasury',body:'National debt stands at FM 740 million against a treasury of FM 192 million.',options:['Acknowledge the report','Request a fuller audit']}];
+{id:'debt',title:'Ministry of Finance: Debt and Treasury',body:'National debt stands at USD 185 million against a treasury of USD 48 million.',options:['Acknowledge the report','Request a fuller audit']}];
 export const CABINET=['Prime Minister','Finance','Foreign Affairs','Interior','Defence'];

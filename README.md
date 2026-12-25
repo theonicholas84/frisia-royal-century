@@ -7,3 +7,6 @@ Version 0.2.3 — Urban Development. Run npm test (17 tests).
 
 ## v0.3.0 — National Economy
 Static HTML/ES modules, no build step. Serve root over HTTP (e.g. python -m http.server 8000). Run npm test (22 tests). Upload archive contents to repository root for Vercel. Old saves retain schema 1 and initialize additional macro fields. Browser verification pending; see docs/PROJECT_STATE.md.
+
+## v0.5.0 — Government & Royal Authority
+Royal Council offers four national directions with a six-month cooldown. Approval, stability and parliamentary support update automatically. No elections or cabinet appointments are simulated. All player-facing monetary values use USD at fixed 4 FM/USD; internal accounting and saved monetary fields remain FM for compatibility. USD debt input converts back to internal units. No live FX. Browser interaction not tested.

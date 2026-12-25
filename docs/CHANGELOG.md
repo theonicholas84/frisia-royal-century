@@ -20,3 +20,7 @@ Compact ministry rail and urban public works.
 
 ## 0.3.0
 National economic accounts, budget and taxes, interest and bonds, export office, labour and CPI, public investment accounting, history charts, map-first compact navigation, autosave. 22 automated tests pass.
+
+## v0.5.0
+- Simplified Royal Council and USD presentation; internal FM accounting retained.
+- Corporate Empire deferred. Next: Diplomacy.
