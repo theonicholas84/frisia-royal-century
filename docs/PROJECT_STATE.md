@@ -27,3 +27,19 @@ Construction and freight state is additive (`works`), initialized for old saves.
 
 ## 0.2.3 Urban Development
 Compact expandable ministry rail, accordion navigation, clickable cities, five public service capacity categories and funded construction queues. City populations are provisional allocations of 55% of regional population, not additional residents. Capacity coverage is a simplified proxy; population growth, employment, service operating costs and migration are not yet modeled. Legacy saves initialize urban data on load. 17 Node tests passed; browser interaction not independently tested.
+
+## Current milestone 0.3.0 — National Economy
+Implemented:
+- Monthly production value added (output minus intermediate inputs), nominal and constant-price GDP run rates, GDP per capita.
+- Explicit constant residual GDP/employment baseline: the existing 15 pilot facilities are NOT scaled to pretend they represent the entire national economy.
+- Fiscal controls for household/business tax and ordinary spending; interest, voluntary bond issuance/principal repayment, automatic emergency borrowing. Prepaid project/import/freight transactions are reconciled in a per-turn cash ledger without charging twice.
+- Public export transactions at 90% of current import quotes; trade balance for tracked public transactions only.
+- Labour and welfare estimates, fixed-basket household CPI, rolling 12-month inflation (synthetic pre-campaign observations based on opening inflation), fixed-wage purchasing-power proxy.
+- Construction activity and completed public services contribute estimated value added and jobs. Economy is processed before end-of-month delivery/completion; new facilities affect next turn.
+- Economic history charts, additional Economy submenus, compact map-first sidebar by default, autosave after End Month.
+- Additive legacy migration via ensureEconomy; same IndexedDB schema 1.
+
+Known limitations:
+All macro rates/quantities are fictional balancing parameters. Annual GDP shown is monthly annualized run rate, not trailing-year GDP. Unmodeled sectors and residual workforce held constant. Tax bases are GDP wage/profit proxies (65/35), not actual household or company accounts. Only tracked public trade included; no private transactions, taxes on actual company profits, wage market, trade partners, monetary policy or demographic growth. Supply scaling is still pilot-sized; CPI may move sharply and existing basic needs quantities are not calibrated. Public operations use fixed rate; voluntary debt ceiling 150% GDP excludes emergency borrowing; no default model. Existing approximate geography unchanged.
+
+Testing: 22/22 Node automated tests passed, syntax checked. Includes 120 monthly turns, cash-flow reconciliation, legacy initialization, fiscal response, industry shutdown, emergency financing and earlier regression tests. Browser smoke test attempted but Chromium binary unavailable; actual UI/layout and IndexedDB upgrade interaction still require deployment testing.

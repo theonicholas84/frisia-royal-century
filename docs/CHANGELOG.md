@@ -17,3 +17,6 @@ Market and population panel, public imports, geographic backdrop and navigation 
 
 ## 0.2.3
 Compact ministry rail and urban public works.
+
+## 0.3.0
+National economic accounts, budget and taxes, interest and bonds, export office, labour and CPI, public investment accounting, history charts, map-first compact navigation, autosave. 22 automated tests pass.
