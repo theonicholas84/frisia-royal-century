@@ -88,3 +88,21 @@
 @media(min-width:751px){#game.local-card:not(.wide) #stage{margin-right:min(386px,calc(49% + 16px))}#game.local-card:not(.wide) #panel{background:#13262b}}
 @media(max-width:750px){#game.local-card:not(.wide) #stage{height:42%;align-self:start}#game.local-card #map .city text{font-size:14px}#game.local-card #panel{width:100%;height:58%;max-height:58%;align-self:end}}
 #game #panel .find[hidden]{display:none!important}
+#panel .corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:14px 0}
+#panel .corps article{padding:14px;border:1px solid #a88a5566;background:#89734812;border-radius:6px;min-width:0}
+#panel [data-strategy]{margin:3px;padding:7px 9px;font-size:14px}
+#panel [data-strategy][aria-pressed=true]{background:#d9bc81;color:#19272c;opacity:1}
+#panel [data-strategy][aria-pressed=true]:before{content:"✓ "}
+#panel progress{display:block;width:100%;accent-color:#aa8039;margin:8px 0}
+#game .herald{position:fixed;top:15%;left:50%;transform:translateX(-50%);z-index:9999;max-width:88vw;padding:13px 20px;border:1px solid #e5c780;background:#13292e;color:#ffe7ab;box-shadow:0 8px 24px #0006;font:600 16px Georgia,serif}
+#panel .zone{padding:10px;margin:8px 0;border:1px solid #b9955866}
+#panel #studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:16px auto}
+#studio label,#studio output{display:grid;gap:6px}
+#studio output{grid-column:1/-1;border-block:1px solid #b9955888;padding:12px}
+#panel .reply{display:block;width:100%;text-align:left;margin:7px 0;padding:10px;white-space:normal}
+#panel .reply small{display:block;font-size:13px;line-height:1.45;margin-top:4px}
+#panel .embassy{padding:10px 4px;border-bottom:1px solid #b9955866}
+#panel .embassy summary{font-size:16px;cursor:pointer}
+#panel .embassy button{margin:4px 4px 4px 0;text-transform:capitalize}
+#panel .embassy>div{border-left:2px solid #b99558;padding-left:10px;margin:8px}
+#panel .embassy p{margin:4px 0}

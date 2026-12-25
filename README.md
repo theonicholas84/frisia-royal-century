@@ -1,3 +1,39 @@
+# Frisia 1.3.1 · Royal Institute
+
+Research opens an interactive map of the selected technology. Choose a field, filter by status or search across all fields for a technology, year, building or equipment model. Select a prerequisite or successor to follow that link. Track goal keeps one target in your campaign until changed or cleared. Funding remains manual. Cost estimates exclude completed and active work. Time labels show base months before bonuses.
+
+Buildings → Show locked facilities opens research from locked tiles. Blueprint cards also link to their research. Works & deliveries combines industry, municipal services, national projects, defence facilities, cargo and military imports. Industrial register filters by province and operating state. Under capacity uses the last monthly plant report.
+
+Deploy the extracted files to the same static project as before. Run npm test to verify the simulation and view functions.
+
+# Frisia 1.3.0 · The Foreign Office
+
+Open Diplomacy → Correspondence or follow the Royal Brief. Offers and domestic cases stay open for four turns. Unanswered offers reduce trust by two. The first offer arrives after February 1946. Check Foreign relations for agreement scores, trust and memories. A country can withdraw from an agreement after relations deteriorate. World Chronicle separates simulated developments from dated historical entries.
+
+Eight partner profiles use deterministic scoring, cooldowns, treaty alignment, crises and memory. Every six months a pair of foreign governments reviews ties. Strong trading connections can improve access to other partners. These are fictional scenario rules. No external AI service or API key is required. Existing 1.2 saves initialize the new fields on the next turn.
+
+Run npm test for the engine and rendering checks. Deploy the extracted files as a static site.
+
+# Frisia 1.2.0 · Frontiers
+
+Province cards show used and reserved building slots. Starting limits are Ostfriesland 14, Oldenburg 16, Emsland 13, Bentheim 9 and Osnabrück 14. Expand up to four times per province. Every ten finished technologies add a slot nationwide. Each new city service project consumes one site. Pre-existing service coverage and national projects are exempt. Legacy defence factories count toward Oldenburg. Over-cap saves retain buildings.
+
+Open ♢ for the latest 60 unread reports. Select a report to visit the relevant panel.
+
+Military → Blueprints → Design Bureau. Research a model prerequisite and finish its blueprint. Choose size, role and designation. A matching defence factory builds the selected pattern. Values are fictional ratings. Production totals include variants under their base model. Coverage affects units in proportion to national stock.
+
+Diplomacy → Security Council. Six-month crises can occur every two years. Use allies, deployments or talks. The three military sectors remain abstract. No change of national borders.
+
+# Frisia 1.1 · Crown & Command
+
+Economy → Banking & investment sets private lending terms. Private businesses are modelled in aggregate until acquired. Industry manages public holdings. Build additional public facilities through Buildings.
+
+Military → Formations → Raise. Assign a sector and Hold or Advance, then pass two months. Open High Command to begin a fictional exercise or campaign. Sector control is abstract and does not redraw borders. Equipment comes from the national stock, including imports and licensed production. Staff XP unlocks changes of doctrine.
+
+Run npm test with Node. Deploy the extracted contents as a static site. Back up previous campaign data before replacing an existing deployment.
+
+## Earlier versions
+
 # Frisia Royal Century · UI v6 / RC4
 
 Buka index.html melalui server statis. Klik provinsi atau kota untuk membuka kartu wilayah. Klik area kosong pada peta untuk menutupnya. Buildings menampilkan opsi yang sudah diteliti secara default. Batas wilayah merupakan ilustrasi untuk permainan.

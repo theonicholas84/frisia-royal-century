@@ -1,3 +1,7 @@
+import {councilMonth} from './council.js';
+import {securityMonth} from './security.js';
+import {bulletins} from './realm.js';
+import {businessMonth,commandMonth} from "./strategy.js";
 import {supplyMonth,autoTradeMonth} from './resources.js';
 import {ensureProjects,projectsMonth,projectBonus} from './projects.js';
 import {arsenalMonth} from './arsenal.js';
@@ -31,6 +35,7 @@ supplyMonth,
 s=>({...s,industry:industrialMonth(s.industry||newIndustry(),{industry:(productivity(s).industry+projectBonus(s,"industry"))*(active(s,"industry")?1.1:1),farm:productivity(s).farm*(active(s,"farm")?1.15:1)},s.resources.reserves)}),
 autoTradeMonth,
 marketMonth,
+businessMonth,
 economyMonth,
 worksMonth,
 urbanMonth,
@@ -39,10 +44,13 @@ diplomacyMonth,
 researchMonth,
 defenceMonth,
 arsenalMonth,
+commandMonth,
+securityMonth,
+councilMonth,
 legacyMonth,
 demographicsMonth,
 projectsMonth,
 s=>({...s,history:[...s.history,{date:s.date,treasury:s.treasury,debt:s.debt,annualGdp:s.annualGdp,unemployment:s.unemployment,inflation:s.inflation,...s.cashFlow,macro:s.economy.last}]}),
 s=>({...s,date:nextMonth(s.date),turn:s.turn+1})];
-export function endMonth(state,expectedTurn){if(state.turn!==expectedTurn)throw new Error('Turn already processed');return newsMonth(state,steps.reduce((s,f)=>f(s),state));}
+export function endMonth(state,expectedTurn){if(state.turn!==expectedTurn)throw new Error('Turn already processed');return bulletins(state,newsMonth(state,steps.reduce((s,f)=>f(s),state)));}
 export const decide=(s,id,choice)=>s.decisions[id]?s:{...s,decisions:{...s.decisions,[id]:{choice,date:s.date}}};

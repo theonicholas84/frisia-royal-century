@@ -26,7 +26,7 @@ export function economyMonth(state){
  const pilotNominal=s.industry.report.reduce((sum,r)=>sum+va(r,prices),0);
  const construction=s.works.queue.reduce((sum,x)=>sum+blueprint(x.recipe).cost/blueprint(x.recipe).months*.55,0)+s.urban.queue.reduce((sum,x)=>sum+SERVICES[x.kind].cost/SERVICES[x.kind].months*.55,0);
  const services=Math.max(0,serviceSize(s.urban)-e.baseServices)*1.5;
- const real=Math.max(0,e.otherOutput+pilotReal+construction+services), nominal=Math.max(0,e.otherOutput+pilotNominal+construction+services);
+ const real=Math.max(0,e.otherOutput+(s.strategy?.output||0)+pilotReal+construction+services), nominal=Math.max(0,e.otherOutput+(s.strategy?.output||0)+pilotNominal+construction+services);
  const wages=nominal*.65,businessIncome=nominal*.35;
  const incomeTax=Math.round(wages*p.incomeTax*(1+adminBonus(s).tax)),businessTax=Math.round(businessIncome*p.businessTax*(1+adminBonus(s).tax));
  const {accounts,dividends}=settle(s,prices,p.businessTax);
@@ -34,7 +34,7 @@ export function economyMonth(state){
  let treasury=s.treasury+revenue-expenditure,debt=s.debt,emergency=0;
  if(treasury<0){emergency=-treasury;debt+=emergency;treasury=0;}
  const workforce=Math.max(1,Math.round(s.population*.45)-Object.values(s.personnel?.active||{}).reduce((a,b)=>a+b,0)-(s.personnel?.training||[]).reduce((a,b)=>a+b.count,0)),industrialJobs=s.industry.report.reduce((sum,r)=>{const plant=s.industry.plants.find(x=>x.id===r.id);return sum+(jobs[plant.recipe??plant.id]??300)*r.rate;},0);
- const employed=Math.max(0,Math.min(workforce,Math.round(e.baseEmployment+industrialJobs+construction/1500+services/600)));
+ const employed=Math.max(0,Math.min(workforce,Math.round(e.baseEmployment+Math.round((s.strategy?.output||0)/420)+industrialJobs+construction/1500+services/600)));
  const totalBase=Object.entries(NEEDS).reduce((sum,[g,q])=>sum+q*PRICES[g],0),basket=Object.entries(NEEDS).reduce((sum,[g,q])=>sum+q*prices[g],0),index=100*basket/totalBase;
  const inflation=(index/e.priceHistory[0]-1)*100;e.priceHistory=[...e.priceHistory.slice(1),index];
  const needs=s.market.report.reduce((a,r)=>a+r.need,0),served=s.market.report.reduce((a,r)=>a+r.used,0);

@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newState,endMonth} from '../js/engine/game.js';
+import {land,expand} from '../js/engine/realm.js';
+import {build} from '../js/engine/construction.js';
+import {urbanBuild} from '../js/engine/urban.js';
+import {defenceAction,withdraw} from '../js/engine/defence.js';
+import {design,selectPattern,spec} from '../js/engine/workshop.js';
+import {ensureArsenal} from '../js/engine/arsenal.js';
+import {negotiate} from '../js/engine/security.js';
+import {validate} from '../js/save/storage.js';
+import {studio} from '../js/ui/realm.js';
+const run=(s,k=1)=>{while(k--)s=endMonth(s,s.turn);return s};
+test('reserved slots block all building paths and expansion restores room',()=>{
+ let s=newState();const region='oldenburg';
+ while(land(s,region).used<16)s.works.queue.push({region,remaining:1,recipe:0});
+ assert.throws(()=>build(s,0,region),/full/);
+ assert.throws(()=>urbanBuild(s,4,'school'),/full/);
+ assert.throws(()=>defenceAction(s,'build','tanks'),/full/);
+ assert.equal(land(expand(s,region),region).max,20);
+});
+test('concurrent reports survive save and service completion preserves occupancy',()=>{
+ const s=newState();
+ s.urban.queue.push({id:0,kind:'school',remaining:1});
+ s.works.queue.push({region:'ostfriesland',recipe:1,remaining:1});
+ s.research.active={id:'grid',remaining:1};
+ const t=run(s,2);
+ assert.equal(t.bulletins.filter(x=>x.view!=='inbox').length,3);
+ assert.equal(t.bulletins.filter(x=>x.view==='inbox').length,1);
+ assert.equal(land(s,'ostfriesland').used,land(t,'ostfriesland').used);
+ assert.ok(validate({version:1,state:JSON.parse(JSON.stringify(t))}));
+});
+test('licensed variant production, accounting and vintage',()=>{
+ let s=ensureArsenal(newState());
+ assert.throws(()=>design(s,0,1,1,'Trial'));
+ s.arsenal.licenses=[0];s.research.completed=['diesel'];
+ s.defence.plants.push({k:'tanks',enabled:true,remaining:0,region:'emsland'});
+ s=run(design(s,0,1,1,'Mk <I>'));
+ assert.equal(s.defence.patterns[0].total,3);
+ assert.ok(studio(s,x=>x.replace('<','&lt;')).includes('Mk &lt;'));
+ withdraw(s.defence,'tanks',s.defence.stock.tanks);
+ assert.equal(s.defence.patterns[0].stock,0);
+ s=run(selectPattern(s,0));
+ assert.equal(s.defence.patterns[0].total,3);
+ s.date.year=1981;s.research.completed.push('digitaldef');
+ assert.equal(spec(s,0,1,1).g,2);
+ assert.equal(s.defence.patterns[0].g,0);
+});
+test('crisis outcome, agreement and cost',()=>{
+ const s=run(newState(),24);
+ assert.ok(s.crisis);
+ const n=negotiate(s);
+ assert.equal(s.treasury-n.treasury,2000000);
+ assert.throws(()=>negotiate(n));
+ assert.ok(run(n,6).securityReport);
+});

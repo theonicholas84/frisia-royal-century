@@ -2,7 +2,7 @@ import {projectBonus} from './projects.js';
 import {PROVINCES} from '../data/world.js';
 import {RECIPES} from '../data/industry.js';
 import {recordCash} from './ledger.js';
-import {NEEDS,BASE} from './market.js';
+import {needsFor,BASE} from './market.js';
 // Fictional regional reserves and freight capacity, not geological estimates.
 export const DEPOSITS={ostfriesland:{crude:0},oldenburg:{crude:12000},emsland:{crude:60000,clay:90000},bentheim:{crude:90000},osnabrueck:{coal:120000,iron:80000}};
 export function ensureResources(s){return s.resources?s:{...s,resources:{reserves:structuredClone(DEPOSITS),explored:false,autoTrade:false,report:[],trade:[]}};}
@@ -45,7 +45,7 @@ export function autoTradeMonth(s){
  const r=n.resources;
  r.limit??=Math.floor(Math.min(n.treasury*.01,1200000));
  r.spent??=0;
- for(const [g,rate] of Object.entries(NEEDS)){
+ for(const [g,rate] of Object.entries(needsFor(n))){
    const total=Object.values(n.industry.stocks).reduce((a,p)=>a+p[g],0),need=n.population*rate;
    if(total<need)n=restock(n,'oldenburg',g,need-total);
    if(!r.autoTrade||total<=need*3)continue;
