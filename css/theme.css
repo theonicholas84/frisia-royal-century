@@ -1,0 +1,82 @@
+/* Grand strategy theme: Victoria 3 (paper & brass) · EU4 (map modes, date) · HoI4 (steel bars, outliner) */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+:root{--gold:#e3c27a;--gold-dark:#8a6d3b;--ink:#2a2218;--steel:#171c1f;--teal:#17343a;--paper:#e9dcba;--red:#7c2a24;
+--bar:linear-gradient(#2b3335,#14191b);--brass:linear-gradient(#f0d590,#a67f3c);--title:'Cinzel',Georgia,serif}
+body,#game,#game.map-only,#game button,#game input,#game select{font-family:'EB Garamond',Georgia,serif}
+h1,h2,h3,#game summary,.main-menu button{font-family:var(--title)}
+
+/* Buttons */
+#game button{border:1px solid var(--gold-dark);border-radius:2px;background:linear-gradient(#34474a,#1b282b);color:#f0e2bd;box-shadow:inset 0 1px #ffffff22;transition:filter .12s}
+#game button:hover:not(:disabled){filter:brightness(1.3);transform:none;color:#fff2c9}
+
+/* Top resource bar */
+#game #stats{gap:4px;padding:5px 8px;background:var(--bar);border-bottom:3px solid var(--gold-dark);box-shadow:0 3px 10px #0008;z-index:4;scrollbar-width:thin}
+#stats>div:not(.top-actions){background:#0b0f10;border:1px solid #4d442f;border-top-color:#000;padding:3px 10px;min-width:max-content}
+#stats small{color:#a89f88}#stats b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#stats>div[data-k]::before{float:left;font-size:19px;color:var(--gold);margin:4px 7px 0 0}
+[data-k=Treasury]::before{content:'¤'}[data-k^=GDP]::before{content:'▲'}[data-k=Debt]::before{content:'▼'}[data-k=Population]::before{content:'♟'}
+[data-k=Unemployment]::before{content:'⚒'}[data-k=Inflation]::before{content:'％'}[data-k=Stability]::before{content:'⚖'}[data-k=Approval]::before{content:'♛'}
+#stats>div[data-k=Date]{order:8;margin-left:auto;text-align:center;border-color:var(--gold-dark);background:var(--teal);padding-inline:18px}
+#stats>div[data-k=Date] b{font-family:var(--title)}
+#stats .top-actions{order:9;margin-left:0}
+#game .royal-flag{border:2px solid var(--gold);padding:3px 8px;font-family:var(--title);background:var(--teal)}
+
+/* Ministry rail */
+#game nav{background:var(--bar);border-right:3px solid var(--gold-dark)}
+#game nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:12px}
+#game nav button .navicon,#game nav button{line-height:1.15}
+#game nav button.on{background:var(--brass);color:var(--ink);border-color:#ffe9ad}
+
+/* Map */
+#stage{background:#34525c;box-shadow:inset 0 0 60px #000a}
+#map rect[fill="#a9c2cb"]{fill:#3d6270}
+#map path[fill="#e6dec8"]{fill:#b7ab8a;stroke:#4c432f}
+.province{fill:#c98a3d;stroke:#3a2a14;stroke-width:1.8;filter:drop-shadow(0 0 3px #f6e3a866);transition:filter .12s}
+.province:hover,.province:focus{fill:#dca657;filter:brightness(1.18)}
+.province.sel{fill:#e8bd6b;stroke:#fff3c4;stroke-width:3}
+.pname{font-family:var(--title);fill:#1d1508;paint-order:stroke;stroke:#f3e3b899;stroke-width:3px}
+.city text{stroke:#efe3c2}.sea{fill:#cfe0df}
+.zoom button{width:34px;height:34px;font-size:18px!important}
+#paper{background:var(--paper);border:3px double var(--ink);box-shadow:0 6px 18px #0008}
+#maplegend{background:#14191be6!important;color:#f0e2bd!important;border:1px solid var(--gold-dark)!important}
+
+/* Ministry windows */
+#panel{background:var(--paper) radial-gradient(#0000 55%,#8a6d3b30);color:var(--ink);border:3px solid var(--gold-dark);box-shadow:inset 0 0 0 1px var(--ink),0 8px 30px #000a;font-size:16px}
+#game #panel h2{margin:0 0 14px;padding:11px 16px;background:linear-gradient(#1f454c,#122b30);color:var(--gold);border:1px solid var(--gold-dark);border-bottom:4px solid var(--gold-dark);font-size:21px;font-weight:500}
+#panel h3{font-size:16px;border-bottom:1px solid var(--gold-dark);padding-bottom:3px}
+#panel dl{gap:0;border:1px solid #8a6d3b66}
+#panel dt,#panel dd{padding:5px 9px;border-bottom:1px solid #8a6d3b44;font-variant-numeric:tabular-nums}
+#panel dd{font-weight:600;text-align:right}
+#panel details{border:1px solid #8a6d3b88;background:#f6ecd088;padding:0 9px;margin:6px 0}
+#panel summary{padding:8px 0;font-size:14px}
+.tech-node{background:linear-gradient(#f4e9ca,#e2d1a6);border:1px solid var(--gold-dark);border-top:5px solid var(--teal);box-shadow:0 2px 6px #0003}
+.tech-node.done{border-top-color:#b48a35}
+.econ-bar{background:linear-gradient(#4f7f83,#1f454c);border-top-color:var(--gold)}
+
+/* Outliner, map modes, royal menu */
+#outliner{background:#14191bf5;border-left:3px solid var(--gold-dark)}
+#outliner header{font-family:var(--title);color:var(--gold)}
+#outliner details{border:1px solid #8a6d3b66;background:#ffffff07;padding:6px 8px;margin:6px 0}
+#outliner summary{font-size:13px}
+#game footer{background:var(--bar);border-top:3px solid var(--gold-dark);padding:4px 8px}
+#subnav{display:flex;gap:3px}
+#subnav button.on .round-icon{background:var(--brass);color:var(--ink)}
+#game [data-a=end]{background:linear-gradient(#a23a30,#5d1c18);border:2px solid var(--gold);font-family:var(--title);font-weight:700;color:#ffeab0}
+#game footer [data-a=end]{padding:12px 24px;font-size:15px}
+#royalmenu{top:70px;background:#14191b;border:3px solid var(--gold-dark)}
+
+@media(min-width:751px){
+#game,#game.nav-compact{grid-template-columns:86px minmax(0,1fr) 0}
+#game.map-only,#game.nav-compact.map-only{grid-template-columns:86px minmax(0,1fr) 0}
+#game.local-card #panel{right:8px}}
+@media(min-width:1100px){
+#game.map-only,#game.nav-compact.map-only{grid-template-columns:86px minmax(0,1fr) 250px}
+#game.map-only:not(.local-card) #outliner{display:block}}
+
+/* Title screen */
+.background{background:radial-gradient(ellipse at 75% 25%,#3f6a70,#0d1517 70%)}
+.main-menu{background:linear-gradient(120deg,#14191bf2,#17343ae6);border:2px solid var(--gold-dark);outline:1px solid var(--gold-dark);outline-offset:7px}
+.main-menu h1{font-family:var(--title);font-weight:700;text-shadow:0 3px 0 #000}
+.menu-buttons button{border:1px solid var(--gold-dark);background:linear-gradient(#2d4245,#172426);letter-spacing:1px}
+.menu-buttons button:first-child{background:var(--brass);font-weight:700}
+dialog{border:3px solid var(--gold-dark);background:#17262a}
