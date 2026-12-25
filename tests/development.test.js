@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {newState,endMonth} from '../js/engine/game.js';import {toggleEdict,constructionBonus} from '../js/engine/development.js';import {defenceExport,EQUIPMENT} from '../js/engine/defence.js';
+test('population reconciles and newspaper records month',()=>{const s=newState(),n=endMonth(s,0),d=n.development;assert.equal(n.population,s.population+d.births-d.deaths+d.migration);assert.equal(d.events.length,1);assert.ok(d.points>0);});
+test('edict and technology construction bonuses combine',()=>{let s=toggleEdict(newState(),'construction');s.research.completed.push('nc');assert.equal(constructionBonus(s),.19);});
+test('surplus exports preserve reserve and reconcile ledger',()=>{let s=newState();s.defence.stock.rifles=EQUIPMENT.rifles[1]+10;const n=defenceExport(s,'rifles',10);assert.equal(n.defence.stock.rifles,EQUIPMENT.rifles[1]);assert.equal(n.treasury-s.treasury,n.economy.pending.exports);assert.throws(()=>defenceExport(n,'rifles',1));});
+test('long run demographic state stays finite',()=>{let s=newState();for(let i=0;i<120;i++)s=endMonth(s,s.turn);assert.ok(Number.isFinite(s.population));assert.ok(s.population>0);assert.equal(s.development.events.length,120);});

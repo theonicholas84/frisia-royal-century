@@ -1,3 +1,4 @@
+import {active} from './development.js';
 import {emptyLedger,recordCash} from './ledger.js';
 // Frisia's initial macroeconomy is fictional. Pilot facilities model only a small
 // slice of GDP; the residual economy is explicitly held constant at base prices.
@@ -26,10 +27,10 @@ export function economyMonth(state){
  const real=Math.max(0,e.otherOutput+pilotReal+construction+services), nominal=Math.max(0,e.otherOutput+pilotNominal+construction+services);
  const wages=nominal*.65,businessIncome=nominal*.35;
  const incomeTax=Math.round(wages*p.incomeTax),businessTax=Math.round(businessIncome*p.businessTax);
- const revenue=incomeTax+businessTax,interest=Math.round(s.debt*p.interest/12),operating=Math.round(BASE_SERVICES*p.spending+services),expenditure=operating+interest;
+ const revenue=incomeTax+businessTax,interest=Math.round(s.debt*p.interest/12),operating=Math.round(BASE_SERVICES*p.spending*(active(s,"austerity")?.9:1)+services),expenditure=operating+interest;
  let treasury=s.treasury+revenue-expenditure,debt=s.debt,emergency=0;
  if(treasury<0){emergency=-treasury;debt+=emergency;treasury=0;}
- const workforce=Math.round(s.population*.45),industrialJobs=s.industry.report.reduce((sum,r)=>{const plant=s.industry.plants.find(x=>x.id===r.id);return sum+(jobs[plant.recipe??plant.id]??300)*r.rate;},0);
+ const workforce=Math.max(1,Math.round(s.population*.45)-Object.values(s.personnel?.active||{}).reduce((a,b)=>a+b,0)-(s.personnel?.training||[]).reduce((a,b)=>a+b.count,0)),industrialJobs=s.industry.report.reduce((sum,r)=>{const plant=s.industry.plants.find(x=>x.id===r.id);return sum+(jobs[plant.recipe??plant.id]??300)*r.rate;},0);
  const employed=Math.max(0,Math.min(workforce,Math.round(e.baseEmployment+industrialJobs+construction/1500+services/600)));
  const totalBase=Object.entries(NEEDS).reduce((sum,[g,q])=>sum+q*PRICES[g],0),basket=Object.entries(NEEDS).reduce((sum,[g,q])=>sum+q*prices[g],0),index=100*basket/totalBase;
  const inflation=(index/e.priceHistory[0]-1)*100;e.priceHistory=[...e.priceHistory.slice(1),index];

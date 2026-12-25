@@ -52,3 +52,6 @@ Eight bilateral partners; trade quotes, embargoes, aid and diplomatic costs inte
 
 ## 0.7.0
 Research state is additive; old saves initialize empty research. 15 initial plants remain unchanged, 14 advanced recipes append IDs. Research expenses recorded as investment cash flow, not construction value added. New facilities use existing commodity proxies and provisional jobs/costs; no distinct semiconductor or battery commodities. One research slot. Dedicated pages use shared panel renderer and preserve map zoom. Browser and IndexedDB migration not tested.
+
+## v0.9.1
+Development systems implemented; see README.

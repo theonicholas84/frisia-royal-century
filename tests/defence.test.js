@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {newState} from '../js/engine/game.js';import {defenceAction,defenceMonth} from '../js/engine/defence.js';
+test('fictional procurement delivers after two months',()=>{let s=newState();let before=s.defence.stock.rifles;s=defenceAction(s,'buy','rifles','uk',1000);assert.equal(s.defence.stock.rifles,before);s=defenceMonth(defenceMonth(s));assert.equal(s.defence.orders.length,0);assert.equal(s.defence.stock.rifles,before+800);});
+test('future equipment and unavailable partner rejected',()=>{let s=newState();assert.throws(()=>defenceAction(s,'build','jets'));assert.throws(()=>defenceAction(s,'buy','rifles','ussr',10));});
+test('factory completes before producing',()=>{let s=defenceAction(newState(),'build','rifles');for(let i=0;i<4;i++)s=defenceMonth(s);assert.equal(s.defence.plants[0].remaining,0);let stock=s.defence.stock.rifles;s=defenceMonth(s);assert.ok(s.defence.stock.rifles>stock);});

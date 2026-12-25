@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {newState} from '../js/engine/game.js';import {pool,personnelAction,legacyMonth,familyAction} from '../js/engine/dynasty.js';
+test('recruitment reserves pool and completes training',()=>{let s=newState(),n=pool(s);s=personnelAction(s,'recruit','army',100);assert.equal(pool(s),n-100);for(let i=0;i<3;i++)s=legacyMonth(s);assert.equal(s.personnel.active.army,6100);assert.equal(pool(s),n-100);});
+test('academy graduates officers after construction',()=>{let s=personnelAction(newState(),'academy','navy');for(let i=0;i<7;i++)s=legacyMonth(s);assert.equal(s.personnel.officers,310);});
+test('royal succession',()=>{let s=familyAction(familyAction(newState(),'marry'),'heir');s.date={year:2000,month:1};s=legacyMonth(s);assert.equal(s.monarch.name,'King Friedrich');});

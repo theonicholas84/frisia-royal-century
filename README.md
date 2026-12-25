@@ -16,3 +16,12 @@ Eight bilateral partners, diplomatic visits, trade agreements, embargoes, one-ti
 
 ## v0.7.0
 31 research technologies, 14 unlockable facility recipes, six branches, year and prerequisite gates, one funded project at a time, research cooperation acceleration, industry and agriculture output bonuses. Dedicated workspace pages preserve map state. Existing commodity abstractions remain; military research has no combat effect yet. FM internal, USD display. Research expenses use existing investment ledger. Browser not tested.
+
+## v0.8.0 Defence prototype
+Three dedicated pages: Armed Forces, Defence Industry and Foreign Procurement. Fictional equipment stock targets, monthly depletion, construction and delayed procurement. All prices and production quantities are abstract game balance values. Factory operating costs use the existing freight ledger as a temporary non-construction expense category. No combat, force formations, provincial defence factory placement, material inputs or individual weapon models yet. Existing saves initialize defence state on demand.
+
+## v0.9.0
+Royal household, historical house directory, manpower, academies and historical equipment reference catalogue. Model names are informational; procurement remains abstract. Family events are simplified and deterministic; no dynamic foreign economy, civilian labour feedback or model-specific inventory yet.
+
+## v0.9.1
+Demographic growth, civilian workforce adjustment, development points (score only), monthly Gazette, seven edicts, technology construction bonuses, abstract defence surplus exports. Export market has no bilateral counterparties. Construction bonuses apply to new projects and round up to whole months. Demographics are aggregate estimates; no age cohorts or migration between cities. Gazette is condition-based reporting, not interactive event choices. Browser and IndexedDB migration not tested. Edict costs use freight ledger; construction GDP estimates still use base blueprints. Existing FM internal accounting retained.

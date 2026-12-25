@@ -30,3 +30,9 @@ Eight bilateral partners; trade quotes, embargoes, aid and diplomatic costs inte
 
 ## 0.7.0
 Added research and gated facilities; full-width ministry pages and branch dependency diagrams. 31 automated tests passed. Browser validation pending.
+
+## 0.9.0
+Added dynasty and personnel engine, three dedicated pages and tests.
+
+## v0.9.1
+See README for implemented development systems and limitations.
