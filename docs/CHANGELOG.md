@@ -14,3 +14,6 @@ Market and population panel, public imports, geographic backdrop and navigation 
 - Public construction reserves materials and treasury, completes in 2–4 turns.
 - Domestic freight reserves stock and charges FM 12 per quantity unit; arrives at month end.
 - 14 Node tests pass; browser UI not tested. No route capacity, distance, cancellation, private construction or dynamic GDP yet. Existing map unchanged.
+
+## 0.2.3
+Compact ministry rail and urban public works.

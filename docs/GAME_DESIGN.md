@@ -5,3 +5,5 @@ Decisions are recorded and have no economic effect. Revenue and expenditure are 
 
 ## 0.2.0
 See PROJECT_STATE.md for implemented industrial pilot, assumptions and limitations. Next: imports, demand and population consumption, then construction and logistics.
+
+Urban public works consume treasury, bricks and lumber; service capacity increases upon completion.

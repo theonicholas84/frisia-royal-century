@@ -7,3 +7,5 @@ Save record: {version, savedAt, state}.
 
 ## 0.2.0
 See PROJECT_STATE.md for implemented industrial pilot, assumptions and limitations. Next: imports, demand and population consumption, then construction and logistics.
+
+Urban state: cities (id, name, region, population, services capacities), queue (id, kind, remaining months).

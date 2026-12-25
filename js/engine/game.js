@@ -1,3 +1,4 @@
+import {newUrban,urbanMonth} from './urban.js';
 import {newWorks,worksMonth} from './construction.js';
 import {newMarket,marketMonth} from './market.js';
 import {newIndustry,industrialMonth} from './industry.js';
@@ -6,7 +7,7 @@ export const newState=()=>({date:{year:1946,month:1},turn:0,country:'Kingdom of 
 monarch:{name:'King Theodor I',dynasty:'House of Cirksena',born:'1922-07-01'},
 population:1650000,currency:'FM',fmPerUsd:4,annualGdp:2760000000,treasury:192000000,debt:740000000,
 unemployment:18.2,inflation:15.4,stability:64,approval:78,
-cashFlow:{revenue:41400000,expenditure:41400000},decisions:{},history:[],industry:newIndustry(),market:newMarket(),works:newWorks()});
+cashFlow:{revenue:41400000,expenditure:41400000},decisions:{},history:[],industry:newIndustry(),market:newMarket(),works:newWorks(),urban:newUrban()});
 export function age(born,{year,month}){const [y,m,d]=born.split('-').map(Number);return year-y-(month<m||(month===m&&d>1)?1:0);}
 export const monthlyGdp=s=>s.annualGdp/12;
 export const nextMonth=({year,month})=>month===12?{year:year+1,month:1}:{year,month:month+1};
@@ -14,6 +15,7 @@ const steps=[
 s=>({...s,industry:industrialMonth(s.industry||newIndustry())}),
 marketMonth,
 worksMonth,
+urbanMonth,
 s=>{const g=monthlyGdp(s),revenue=Math.round(g*CONFIG.revenueRate),expenditure=Math.round(g*CONFIG.spendingRate);
 return {...s,cashFlow:{revenue,expenditure},treasury:s.treasury+revenue-expenditure};},
 s=>({...s,history:[...s.history,{date:s.date,treasury:s.treasury,...s.cashFlow}]}),

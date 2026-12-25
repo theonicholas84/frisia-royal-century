@@ -24,3 +24,6 @@ Market consumption after production, six household needs, bounded scarcity price
 
 ## Current milestone 0.2.2
 Construction and freight state is additive (`works`), initialized for old saves. Plant instance IDs are distinct from recipe IDs. Construction and deliveries resolve after production and household consumption, so their output/input becomes usable next turn. Costs and durations are provisional. Navigation uses expandable categories and disabled future sections. Next: urban development, route capacity and national economic accounting. Browser verification pending.
+
+## 0.2.3 Urban Development
+Compact expandable ministry rail, accordion navigation, clickable cities, five public service capacity categories and funded construction queues. City populations are provisional allocations of 55% of regional population, not additional residents. Capacity coverage is a simplified proxy; population growth, employment, service operating costs and migration are not yet modeled. Legacy saves initialize urban data on load. 17 Node tests passed; browser interaction not independently tested.

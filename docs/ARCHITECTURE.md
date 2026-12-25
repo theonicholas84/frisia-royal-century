@@ -8,3 +8,5 @@ js/main.js: original menu dialogs.
 
 ## 0.2.0
 See PROJECT_STATE.md for implemented industrial pilot, assumptions and limitations. Next: imports, demand and population consumption, then construction and logistics.
+
+Urban engine: js/engine/urban.js, integrated into monthly turn.
