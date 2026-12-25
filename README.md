@@ -52,3 +52,6 @@ Contextual map toolbar, regional thematic shading and legends. Economy uses acti
 
 ## 1.0.0 RC1
 Map outliner, royal profile with original SVG illustration, grouped enterprise and facility registers, larger typography. Mobile outliner hidden. No external photos.
+
+### RC2
+Compact regional inspectors, direct construction tiles, transparent circular footer icons and top-bar dispatch/save/advance shortcuts. Eight local original SVG category illustrations (not photographs). Existing simulation unchanged. Browser visual testing pending.
