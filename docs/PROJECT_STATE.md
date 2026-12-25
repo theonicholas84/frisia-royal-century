@@ -55,3 +55,6 @@ Research state is additive; old saves initialize empty research. 15 initial plan
 
 ## v0.9.1
 Development systems implemented; see README.
+
+## v0.9.3
+National projects and royal decisions implemented; browser testing pending.

@@ -1,0 +1,4 @@
+import {SHARES} from './market.js';
+import {PROVINCES} from '../data/world.js';
+export function adminBonus(s){const t=s.research?.completed||[];return {tax:Math.min(.12,['taxadmin','digitaltax','smartgov'].filter(k=>t.includes(k)).length*.04),cost:Math.min(.21,['civilservice','publiccomputing','govsystems','registry','egov','aigov','smartgov'].filter(k=>t.includes(k)).length*.03)};}
+export function regionStats(s,id){const i=PROVINCES.findIndex(p=>p.id===id);if(i<0)throw Error('Unknown province');const share=SHARES[i],population=Math.round(s.population*share),cities=s.urban.cities.filter(c=>c.region===id),plants=s.industry.plants.filter(p=>p.region===id),needs=s.market.report.filter(r=>r.region===id),demand=needs.reduce((a,r)=>a+r.need,0);return {population,cities,plants,gdp:s.annualGdp*share,employed:Math.round((s.economy.last?.employed??s.population*.45*(1-s.unemployment/100))*share),coverage:demand?needs.reduce((a,r)=>a+r.used,0)/demand:null};}

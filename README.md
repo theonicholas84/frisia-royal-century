@@ -25,3 +25,13 @@ Royal household, historical house directory, manpower, academies and historical 
 
 ## v0.9.1
 Demographic growth, civilian workforce adjustment, development points (score only), monthly Gazette, seven edicts, technology construction bonuses, abstract defence surplus exports. Export market has no bilateral counterparties. Construction bonuses apply to new projects and round up to whole months. Demographics are aggregate estimates; no age cohorts or migration between cities. Gazette is condition-based reporting, not interactive event choices. Browser and IndexedDB migration not tested. Edict costs use freight ledger; construction GDP estimates still use base blueprints. Existing FM internal accounting retained.
+v0.9.2: abstract model blueprint projects, collection milestones and illustrative foreign GDP projections. No model-level operational inventory or bilateral licensing yet.
+
+## v0.9.3
+Ten national projects spend development points and cash, with era and research gates. Permanent modifiers affect freight, industry, research or mortality. Three recurring decision templates, one pending at a time. Project and event expenses use existing investment/freight ledger; no separate project GDP contribution. Browser not tested.
+
+## v0.9.4
+National household stock allocation, state enterprise naming and facility register, model designations for owned blueprints, 23 additional era-gated technologies and 13 additional historical catalogue identities, responsive ministry layout. Enterprise grouping uses existing facility recipe ownership; no separate corporate balance sheets. Model milestones remain abstract. 47 engine tests passed; browser not tested.
+
+## v0.9.5
+Expanded technology and facility catalogues, administrative tax and operating modifiers, dedicated province and city views, bounded productivity bonuses. Regional GDP and employment are population-share estimates, not independent regional accounts. New urban services have capacity counters; not all affect the simulation yet. Existing enterprise ownership remains unchanged. Browser visual testing pending.

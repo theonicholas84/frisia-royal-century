@@ -36,3 +36,9 @@ Added dynasty and personnel engine, three dedicated pages and tests.
 
 ## v0.9.1
 See README for implemented development systems and limitations.
+v0.9.2: blueprint and showcase prototype; foreign GDP projections.
+
+- v0.9.3: National projects and interactive royal decisions.
+
+## v0.9.4
+See README for national distribution, enterprise register, catalogue and UI changes.
