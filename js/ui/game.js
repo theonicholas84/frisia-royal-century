@@ -175,15 +175,25 @@ $('#royalmenu').hidden=!royalOpen;$('#royalprofile').innerHTML=royalOpen?royalPr
 $('#subnav').innerHTML=(root.classList.contains('map-only')||root.classList.contains('local-card'))?MODES.map(m=>`<button data-mode="${m}" class="${m===mapMode?'on':''}"><span class="round-icon" aria-hidden="true">${({Political:"◇",Economy:"¤",Infrastructure:"↔",Resources:"◆",Population:"♟",Military:"⚔",Trade:"⇄"})[m]}</span><span>${m}</span></button>`).join(''):(groups.find(([n])=>n===activeGroup)?.[1]||[]).map(([a,l])=>`<button data-a="${a}" class="${view===a?'on':''}"><span class="round-icon" aria-hidden="true">${({economy:"¤",budget:"▤",market:"⇄",build:"▦",research:"⌬",models:"⚔"})[a]||"◇"}</span><span>${l}</span></button>`).join('');
 $('#panel').innerHTML='<button class="close-panel" data-a="map" aria-label="Return to map" title="Close (Esc)">✕</button><button class="widen" title="Widen or narrow window" aria-label="Widen or narrow window">⤢</button>'+windowTabs()+'<input class="find" type="search" placeholder="Search this window…" aria-label="Search this window">'+panel();
 root.classList.toggle('wide',wide);
+const head=$('#panel h2');if(head)$('#panel .close-panel').before(head);
+$('#paper').dataset.ready='';
 $('#panel .widen').onclick=()=>{wide=!wide;root.classList.toggle('wide',wide);};
 $('#panel .find').oninput=e=>{const q=e.target.value.toLowerCase();root.querySelectorAll('#panel .tech-node,#panel .build-tile,#panel details,#panel>p:not(.note)').forEach(x=>x.hidden=!!q&&!x.textContent.toLowerCase().includes(q));if(q)root.querySelectorAll('#panel details:not([hidden])').forEach(d=>d.open=true);};
 $('#alerts').innerHTML=alerts().map(([a,i,t])=>`<button data-a="${a}" title="${t}" aria-label="${t}">${i}</button>`).join('');root.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.group===activeGroup&&!root.classList.contains('map-only')||b.dataset.a==='map'&&root.classList.contains('map-only')));updateQuote();
-$('#paper').innerHTML=`<h3>The Aurich Gazette</h3><small>${when(state.date)}</small><p>${state.turn?(state.development?.events[0]?.headlines[0]||'Monthly report published.'):'King Theodor I begins his reign as the nation turns to rebuilding.'}</p><small>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} dispatch(es) await His Majesty.</small>`;}
+$('#paper').innerHTML=`<h3>The Aurich Gazette</h3><small>${when(state.date)}</small><p>${state.turn?(state.development?.events[0]?.headlines[0]||'Monthly report published.'):'King Theodor I begins his reign as the nation turns to rebuilding.'}</p><small>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} dispatch(es) await His Majesty.</small>`+journal();}
+function journal(){const goals=[['Put people to work (jobless ≤ 8%)',8/state.unemployment],['Steady the realm (stability 75)',state.stability/75],['Win the people (approval 85)',state.approval/85],['Modernise (3 technologies)',(state.research?.completed?.length||0)/3],['Lighten the debt (below $150M)',150e6/(state.debt/4||1)]];
+const change=previous?'<details open><summary>This month</summary>'+[['Treasury','treasury',1],['GDP','annualGdp',1],['Debt','debt',1],['Jobless','unemployment'],['Approval','approval']].map(([l,k,m])=>{const d=state[k]-previous[k];return `<p>${l}<span>${d>0?'+':d<0?'−':''}${m?'$'+short(Math.abs(d)/4):qty(Math.abs(d))}</span></p>`;}).join('')+'</details>':'';
+return change+'<details open><summary>Royal journal</summary>'+goals.map(([t,v])=>`<label>${v>=1?'✔ ':''}${t}<progress max="1" value="${Math.min(1,v)}"></progress></label>`).join('')+'</details>';}
 function updateQuote(){const form=$('#tradeform');if(!form)return;const f=new FormData(form),price=state.market.prices[f.get('good')]*(f.get('direction')==='export'?.9*(2-tradeFactor(state,f.get('partner'))):tradeFactor(state,f.get('partner'))),amount=Number(f.get('qty'));$('#tradequote').textContent=money(price)+' / tonne · Total '+money(Math.max(0,amount||0)*price);}
 root.addEventListener('input',e=>{if(e.target.closest('#tradeform'))updateQuote();});
 root.addEventListener('change',e=>{if(e.target.closest('#tradeform'))updateQuote();});
 const draw=()=>$('#map').setAttribute('viewBox',box.join(' '));
-function zoom(f){const [x,y,w,h]=box,nw=Math.min(700,Math.max(120,w*f)),k=nw/w;box=[x+(w-nw)/2,y+(h-h*k)/2,nw,h*k];draw();}
+function zoom(f){const [x,y,w,h]=box,nw=Math.min(1600,Math.max(120,w*f)),k=nw/w;box=[x+(w-nw)/2,y+(h-h*k)/2,nw,h*k];draw();}
+function neighbours(){const m=$('#map'),tones=['#a99a78','#8f9b7e','#b0917f','#9a93a8','#c0ab74','#87999a'],pt=m.createSVGPoint(),first=m.querySelector('.province');
+m.querySelectorAll('path[fill="#e6dec8"]').forEach((el,i)=>{const name=LAND[i].name;el.style.fill=tones[i%tones.length];el.insertAdjacentHTML('afterbegin',`<title>${name} · foreign relations</title>`);el.classList.add('foreign');el.onclick=()=>{view='relations';activeGroup='Diplomacy';root.classList.remove('map-only');root.classList.add('show');render();};
+let n=0,x=0,y=0;for(let a=-220;a<=720;a+=20)for(let b=-200;b<=620;b+=20){pt.x=a;pt.y=b;if(el.isPointInFill(pt)){n++;x+=a;y+=b;}}
+if(n>5){pt.x=x/n;pt.y=y/n;if(el.isPointInFill(pt))first.insertAdjacentHTML('beforebegin',`<text class="nation" x="${x/n}" y="${y/n}">${name.toUpperCase()}</text>`);}});
+m.querySelectorAll('.abroad').forEach(t=>{if(/NETHERLANDS|GERMANY/.test(t.textContent))t.remove();});}
 function gestures(){const m=$('#map'),pts=new Map();let moved=0;
 m.onpointerdown=e=>{if(!pts.size)moved=0;pts.set(e.pointerId,e);};
 m.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const other=[...pts.values()].find(p=>p.pointerId!==e.pointerId);
@@ -203,7 +213,7 @@ root.innerHTML=`<header id="stats"></header>
 <footer><div id="subnav"></div><span id="status" role="status"></span><button data-a="end">End Month ▸</button></footer>`;
 root.querySelectorAll('.navgroup').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)root.querySelectorAll('.navgroup').forEach(other=>{if(other!==d)other.open=false;});}));
 root.onkeydown=null;document.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden&&!root.classList.contains('map-only'))root.querySelector('.close-panel')?.click();};
-gestures();draw();render();
+gestures();draw();render();neighbours();
 $('#home').onclick=()=>{box=[0,0,500,540];draw();};
 $('#layers').onclick=()=>$('#stage').classList.toggle('clean');
 const tip=$('#tip'),m=$('#map');m.addEventListener('pointermove',e=>{const id=e.target.dataset?.p;if(!id||e.buttons||e.pointerType==='touch'){tip.hidden=true;return;}const r=regionStats(state,id),box2=$('#stage').getBoundingClientRect();tip.innerHTML=`<b>${PROVINCES.find(x=>x.id===id).name}</b>Population ${qty(r.population)}<br>GDP ${money(r.gdp)}<br>Employed ${qty(r.employed)}`;tip.hidden=false;tip.style.left=Math.min(e.clientX-box2.left+14,box2.width-180)+'px';tip.style.top=Math.min(e.clientY-box2.top+14,box2.height-90)+'px';});

@@ -129,3 +129,17 @@ dialog{border:3px solid var(--gold-dark);background:#17262a}
 .rail{stroke:#2a2218}.river{stroke:#9fd0e0;stroke-width:2.5}
 #tip{position:absolute;z-index:3;pointer-events:none;width:170px;padding:8px 10px;background:#121b1ef2;color:#e8ddbf;border:2px solid var(--gold-dark);font-size:13px}
 #tip b{display:block;color:var(--gold);font-family:var(--title)}#tip[hidden]{display:none}
+
+/* Fixes found in browser: map stays behind windows, no duplicate menu, compact tabs */
+#game.full-page #stage{display:block!important;visibility:visible!important;grid-area:map!important}
+#game:not(.map-only):not(.local-card) #subnav{visibility:hidden}
+.wtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin:0 0 10px;clear:both}
+#game .wtabs button{white-space:nowrap}
+#game #panel h2{margin:-4px 0 10px}
+.foreign{cursor:pointer}.foreign:hover{filter:brightness(1.2)}
+.nation{font-family:var(--title);font-size:17px;letter-spacing:4px;text-anchor:middle;fill:#2a2218;opacity:.65;pointer-events:none}
+#paper{width:250px;max-height:calc(100% - 80px);overflow:auto;color:var(--ink)}
+#paper summary{cursor:pointer;font-family:var(--title);border-top:1px solid var(--gold-dark);padding:5px 0}
+#paper details p{display:flex;justify-content:space-between;margin:2px 0}
+#paper label{display:block;margin:5px 0}#paper progress{width:100%;height:7px;accent-color:#7c2a24}
+@media(max-width:750px){#paper{width:170px;max-height:45%}#game:not(.map-only) #paper{display:none}}
