@@ -1,0 +1,205 @@
+
+:root {
+    --gold: #d4b77c;
+    --gold-dark: #8e7953;
+    --background: #101721;
+    --panel: #202a38;
+    --text: #e8e4da;
+    --muted: #9ba5b3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.background {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            #39485b,
+            #101721 75%
+        );
+    z-index: -2;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+        transparent,
+        rgba(0, 0, 0, 0.4)
+    );
+    z-index: -1;
+}
+
+.main-menu {
+    width: 90%;
+    max-width: 400px;
+    padding: 35px 10px;
+    text-align: center;
+    animation: entrance 1.2s ease-out;
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+.royal-emblem {
+    color: var(--gold);
+    font-size: 76px;
+    margin-top: 18px;
+    text-shadow: 0 0 30px #d4b77c30;
+}
+
+h1 {
+    color: var(--gold);
+    font-size: clamp(44px, 12vw, 76px);
+    letter-spacing: 10px;
+    margin: 0;
+    padding-left: 10px;
+    font-weight: normal;
+}
+
+.subtitle {
+    font-size: 12px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    margin-top: 8px;
+}
+
+.period {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-top: 15px;
+}
+
+.ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    color: var(--gold);
+    margin-top: 24px;
+    font-size: 10px;
+}
+
+.ornament span {
+    height: 1px;
+    width: 75px;
+    background: var(--gold-dark);
+}
+
+.motto {
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+button {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 15px;
+    border: 1px solid var(--gold-dark);
+    background: rgba(32, 42, 56, 0.8);
+    color: var(--gold);
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+button:hover:not(:disabled) {
+    background: var(--gold);
+    color: var(--background);
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+footer {
+    margin-top: 35px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+dialog {
+    width: 90%;
+    max-width: 450px;
+    max-height: 85dvh;
+    overflow-y: auto;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--gold-dark);
+    padding: 28px;
+    text-align: center;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+dialog h2 {
+    color: var(--gold);
+}
+
+dialog p {
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+dialog button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+@keyframes entrance {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
