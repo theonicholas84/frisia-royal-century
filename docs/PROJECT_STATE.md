@@ -18,3 +18,6 @@ Reference image not received. Royal Office is a text panel without an illustrate
 
 ## 0.2.0 Industrial Foundations
 Added 25 goods, 15 fixed facilities, provincial stocks, monthly input-limited production, national electricity pool, manual domestic transfers and suspend/resume controls. Existing schema-1 saves initialize industry on load. Atlas colors and schematic rail lines added; boundaries remain approximate. All quantities and company assignments are fictional balancing assumptions. No construction, imports, household consumption, prices, corporate finances or GDP linkage yet. Opening stocks of imported inputs are finite; shortages are expected. Manual transfers are instantaneous and free. Electricity expires each turn. Non-electric output enters stock at month end. Browser interaction not independently tested for this release.
+
+## 0.2.1
+Market consumption after production, six household needs, bounded scarcity prices, public imports paid from treasury. Opening shares and demand rates fictional; no private household budgets, exports or GDP linkage yet. Natural Earth low-resolution modern country outlines (public domain) are backdrop only; fictional provincial polygons remain approximate. No historical occupation boundaries. Menu restyled; browser interaction not independently tested. Legacy saves initialize market on load.

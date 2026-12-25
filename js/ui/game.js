@@ -1,3 +1,5 @@
+import {LAND} from '../data/geography.js';
+import {newMarket,importGoods} from '../engine/market.js';
 import {GOODS,RECIPES} from '../data/industry.js';
 import {newIndustry,transfer} from '../engine/industry.js';
 import {PROVINCES,CITIES,DISPATCHES,CABINET} from '../data/world.js';
@@ -10,8 +12,7 @@ const money=n=>'FM '+(n/1e6).toLocaleString('en',{maximumFractionDigits:1})+'m';
 const when=d=>MONTHS[d.month-1]+' '+d.year;
 const rows=a=>'<dl>'+a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
 const map=()=>`<svg id="map" role="group" aria-label="Political map of Frisia">
-<rect x="-1000" y="-1000" width="2500" height="2500" fill="#e6dec8"/><path d="M-1000 -1000 H1500 V45 L420 55 395 90 345 95 340 60 270 55 180 60 120 90 110 135 65 125 -1000 100Z" fill="#a9c2cb"/><text x="180" y="30" class="sea">NORTH SEA</text><text x="0" y="260" class="abroad">NETHERLANDS</text><text x="20" y="130" class="abroad">Groningen</text>
-<circle cx="460" cy="216" r="3"/><text x="440" y="235" class="abroad">Bremen</text>
+<rect x="-1000" y="-1000" width="2500" height="2500" fill="#a9c2cb"/>${LAND.map(p=>`<path d="${p.d}" fill="#e6dec8" stroke="#8e8877" stroke-width="1"/>`).join('')}<text x="180" y="-40" class="sea">NORTH SEA</text><text x="-160" y="300" class="abroad">NETHERLANDS</text><text x="470" y="330" class="abroad">GERMANY</text><text x="20" y="130" class="abroad">Groningen</text><circle cx="460" cy="216" r="3"/><text x="440" y="235" class="abroad">Bremen</text>
 ${PROVINCES.map(p=>`<polygon class="province" tabindex="0" role="button" data-p="${p.id}" points="${p.points}"><title>${p.name}</title></polygon><text class="pname" x="${p.label[0]}" y="${p.label[1]}">${p.name}</text>`).join('')}
 <polyline class="river" points="160,500 164,384 152,333 172,216 188,175 142,135 100,125"/><polyline class="river" points="342,198 370,150 395,95"/>
 <polyline class="rail" points="142,129 190,171 180,216 158,333 164,384 310,456 342,198 322,81"/><polyline class="rail" points="114,411 164,384"/>${CITIES.map(([n,x,y])=>`<g class="city"><circle cx="${x}" cy="${y}" r="${n==='Aurich'?5:3}"/><text x="${x+7}" y="${y+4}">${n}</text></g>`).join('')}</svg>`;
@@ -19,6 +20,8 @@ const qty=n=>Number(n).toLocaleString('en',{maximumFractionDigits:1});
 const goodsText=o=>Object.entries(o).map(([g,q])=>`${qty(q)} ${g}`).join(' · ')||'None';
 const stockTable=id=>rows(GOODS.filter(g=>g!=='electricity').map(g=>[g,qty(state.industry.stocks[id][g])]));
 function panel(){
+if(view==='market')return '<h2>Market & Population</h2><p class="note">Monthly household demand · pilot quantities and prices</p>'+rows(Object.entries(state.market.prices).map(([g,p])=>[g,'FM '+p+'/t']))+'<h3>Needs fulfilled</h3>'+PROVINCES.map(p=>{const r=state.market.report.filter(x=>x.region===p.id);return `<details><summary>${p.name}</summary>${r.length?rows(r.map(x=>[x.good,Math.round(x.used/x.need*100)+'%'])):'Awaiting first month'}</details>`}).join('')+'<h3>Public imports</h3><form id="imports"><label>Province<select name="region">'+PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</select></label><label>Commodity<select name="good">'+Object.keys(state.market.prices).map(g=>`<option>${g}</option>`).join('')+'</select></label><label>Tonnes<input name="qty" type="number" min="1" value="100" required></label><button>Purchase from abroad</button></form><p>Import spending: '+money(state.market.importBill)+'</p>';
+
 if(view==='industry')return '<h2>Industrial Register</h2><p class="note">Pilot production model · opening stocks and recipes are fictional.</p>'+state.industry.plants.map(p=>{const r=state.industry.report.find(r=>r.id===p.id),recipe=RECIPES[p.id];return `<details><summary>${p.name} · ${r?Math.round(r.rate*100)+'%':'Pending'}</summary><p>${p.company} · ${p.region}</p><p>Inputs: ${goodsText(recipe[2])}</p><p>Outputs: ${goodsText(recipe[3])}</p>${r?`<p>Last output: ${goodsText(r.produced)}</p>`:''}<button data-plant="${p.id}">${p.enabled?'Suspend':'Resume'} production</button></details>`}).join('');
 if(view==='goods')return '<h2>Goods & Warehouses</h2><p class="note">Transfers are instant and free in this prototype. Electricity uses a national grid.</p><form id="transfer"><label>From<select name="from">'+PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</select></label><label>To<select name="to">'+PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</select></label><label>Good<select name="good">'+GOODS.filter(g=>g!=='electricity').map(g=>`<option>${g}</option>`).join('')+'</select></label><label>Quantity<input name="qty" type="number" min="1" step="any" required value="10"></label><button type="submit">Transfer goods</button></form>'+PROVINCES.map(p=>`<details><summary>${p.name}</summary>${stockTable(p.id)}</details>`).join('');
 
@@ -29,7 +32,7 @@ if(view==='dispatches')return '<h2>Official Dispatches</h2>'+DISPATCHES.map(d=>{
 return '<h2>Cabinet</h2>'+rows(CABINET.map(c=>[c,'To be appointed']));}
 function render(){
 $('#stats').innerHTML=[['Date',when(state.date)],['Treasury',money(state.treasury)],['Debt',money(state.debt)],['Population',state.population.toLocaleString('en')],['Unemployment',state.unemployment+'%'],['Inflation',state.inflation+'%'],['Stability',state.stability],['Approval',state.approval]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('');
-$('#panel').innerHTML=panel();
+$('#panel').innerHTML='<button class="close-panel" data-a="map" aria-label="Close panel">×</button>'+panel();root.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===view));
 $('#paper').innerHTML=`<h3>The Aurich Gazette</h3><small>${when(state.date)}</small><p>${state.turn?'The Crown’s government completes another month.':'King Theodor I begins his reign as the nation turns to rebuilding.'}</p><small>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} dispatch(es) await His Majesty.</small>`;}
 const draw=()=>$('#map').setAttribute('viewBox',box.join(' '));
 function zoom(f){const [x,y,w,h]=box,nw=Math.min(700,Math.max(120,w*f)),k=nw/w;box=[x+(w-nw)/2,y+(h-h*k)/2,nw,h*k];draw();}
@@ -41,11 +44,11 @@ else{const k=1/m.getScreenCTM().a,dx=e.clientX-a.clientX,dy=e.clientY-a.clientY;
 pts.set(e.pointerId,e);};
 m.onpointerup=m.onpointercancel=m.onpointerleave=e=>pts.delete(e.pointerId);
 m.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87);};
-const pick=e=>{const p=e.target.dataset.p;if(!p||(e.type==='click'&&moved>6))return;m.querySelectorAll('.province').forEach(x=>x.classList.toggle('sel',x.dataset.p===p));view='p:'+p;root.classList.add('show');render();};
+const pick=e=>{const p=e.target.dataset.p;if(!p||(e.type==='click'&&moved>6))return;m.querySelectorAll('.province').forEach(x=>x.classList.toggle('sel',x.dataset.p===p));root.classList.remove('map-only');view='p:'+p;root.classList.add('show');render();};
 m.onclick=pick;m.onkeydown=e=>{if(e.key==='Enter')pick(e);};}
-function start(s){state={...s,industry:s.industry||newIndustry()};view='cabinet';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='';
+function start(s){state={...s,industry:s.industry||newIndustry(),market:s.market||newMarket()};view='cabinet';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='';
 root.innerHTML=`<header id="stats"></header>
-<nav>${[['map','Map'],['office','Royal Office'],['cabinet','Cabinet'],['economy','Economy'],['industry','Industry'],['goods','Goods & Trade'],['dispatches','Dispatches'],['save','Save'],['exit','Save & Exit']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</nav>
+<nav>${[['map','Map'],['office','Royal Office'],['cabinet','Cabinet'],['economy','Economy'],['industry','Industry'],['goods','Warehouses'],['market','Market & People'],['dispatches','Dispatches'],['save','Save'],['exit','Save & Exit']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</nav>
 <section id="stage">${map()}<div class="zoom"><button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button></div><article id="paper"></article></section>
 <aside id="panel"></aside>
 <footer>${['Political','Economy','Infrastructure','Resources','Population','Military','Trade'].map((m,i)=>`<button ${i?'disabled title="Under development"':'class="on"'}>${m}</button>`).join('')}<span id="status" role="status"></span><button data-a="end">End Month ▸</button></footer>`;
@@ -58,9 +61,9 @@ else if(a==='end'){busy=true;b.disabled=true;state=endMonth(state,state.turn);di
 else if(a==='in'||a==='out')zoom(a==='in'?.8:1.25);
 else if(a==='save')await persist();
 else if(a==='exit'){if(await persist()){root.hidden=true;menu.hidden=false;}}
-else if(a==='map')root.classList.remove('show');
-else if(a){view=a;root.classList.add('show');render();}};
-root.addEventListener('submit',e=>{if(e.target.id!=='transfer')return;e.preventDefault();const f=new FormData(e.target);try{state={...state,industry:transfer(state.industry,f.get('from'),f.get('to'),f.get('good'),Number(f.get('qty')))};dirty=true;render();$('#status').textContent='Goods transferred';}catch(err){alert(err.message);}});
+else if(a==='map'){root.classList.remove('show');root.classList.toggle('map-only');}
+else if(a){root.classList.remove('map-only');view=a;root.classList.add('show');render();}};
+root.addEventListener('submit',e=>{if(e.target.id==='imports'){e.preventDefault();const f=new FormData(e.target);try{state=importGoods(state,f.get('region'),f.get('good'),Number(f.get('qty')));dirty=true;render();}catch(err){alert(err.message);}return;}if(e.target.id!=='transfer')return;e.preventDefault();const f=new FormData(e.target);try{state={...state,industry:transfer(state.industry,f.get('from'),f.get('to'),f.get('good'),Number(f.get('qty')))};dirty=true;render();$('#status').textContent='Goods transferred';}catch(err){alert(err.message);}});
 addEventListener('beforeunload',e=>{if(dirty&&!root.hidden)e.preventDefault();});
 $('#newGame').onclick=async()=>{let old;try{old=await load();}catch{}
 if(old&&!confirm('A saved campaign exists. Start anew and overwrite it?'))return;

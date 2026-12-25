@@ -13,3 +13,6 @@ test('industry conserves stock and does not mutate input',()=>{const a=newIndust
 test('transfer conserves goods and rejects excess',()=>{const a=newIndustry(),b=transfer(a,'oldenburg','emsland','grain',20);assert.equal(b.stocks.oldenburg.grain,80);assert.equal(b.stocks.emsland.grain,120);assert.throws(()=>transfer(a,'oldenburg','emsland','grain',101));});
 test('legacy campaign gets industry on next turn',()=>{const s=newState();delete s.industry;assert.equal(endMonth(s,0).industry.report.length,15);});
 test('suspended plant produces nothing',()=>{const a=newIndustry();a.plants[0].enabled=false;assert.equal(industrialMonth(a).report.find(r=>r.id===0).rate,0);});
+import {importGoods} from '../js/engine/market.js';
+test('household consumption and market prices',()=>{const s=newState(),n=endMonth(s,0);assert.equal(n.market.report.length,30);assert.ok(n.market.report.every(r=>r.used<=r.need));assert.ok(n.industry.stocks.oldenburg.bread<s.industry.stocks.oldenburg.bread+60);});
+test('imports charge treasury and add stock',()=>{const s=newState(),n=importGoods(s,'emsland','coal',10);assert.equal(n.treasury,s.treasury-800);assert.equal(n.industry.stocks.emsland.coal,1010);assert.throws(()=>importGoods(s,'emsland','coal',1e12));});
