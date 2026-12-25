@@ -1,3 +1,7 @@
+# Frisia Royal Century · UI v6 / RC4
+
+Buka index.html melalui server statis. Klik provinsi atau kota untuk membuka kartu wilayah. Klik area kosong pada peta untuk menutupnya. Buildings menampilkan opsi yang sudah diteliti secara default. Batas wilayah merupakan ilustrasi untuk permainan.
+
 # frisia-royal-century
 A historical grand strategy and royal dynasty simulation starting in 1946.
 

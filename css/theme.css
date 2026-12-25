@@ -1,5 +1,4 @@
 /* Grand strategy theme: Victoria 3 (paper & brass) · EU4 (map modes, date) · HoI4 (steel bars, outliner) */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
 :root{--gold:#e3c27a;--gold-dark:#8a6d3b;--ink:#2a2218;--steel:#171c1f;--teal:#17343a;--paper:#e9dcba;--red:#7c2a24;
 --bar:linear-gradient(#2b3335,#14191b);--brass:linear-gradient(#f0d590,#a67f3c);--title:'Cinzel',Georgia,serif}
 body,#game,#game.map-only,#game button,#game input,#game select{font-family:'EB Garamond',Georgia,serif}

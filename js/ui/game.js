@@ -18,7 +18,7 @@ import {ensureEconomy,setPolicy,finance} from '../engine/economy.js';
 import {newUrban,urbanBuild,SERVICES} from '../engine/urban.js';
 import {NAV} from '../data/navigation.js';
 import {newWorks,build,ship,blueprint} from '../engine/construction.js';
-import {LAND} from '../data/geography.js';
+import {atlas as map} from './atlas.js';
 import {newMarket,importGoods,exportGoods} from '../engine/market.js';
 import {GOODS,RECIPES} from '../data/industry.js';
 import {newIndustry,transfer} from '../engine/industry.js';
@@ -37,11 +37,6 @@ let state,view='cabinet',busy=false,dirty=false,box=[0,0,500,540];
 const money=n=>Math.abs(n)>=4e6?'$'+(n/4e6).toLocaleString('en',{maximumFractionDigits:2})+'m':'$'+(n/4).toLocaleString('en',{maximumFractionDigits:2});
 const when=d=>MONTHS[d.month-1]+' '+d.year;
 const rows=a=>'<dl>'+a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
-const map=()=>`<svg id="map" role="group" aria-label="Political map of Frisia">
-<defs><pattern id="seaGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 12H24" stroke="#7398a8" stroke-width=".35" opacity=".25"/></pattern><pattern id="landGrain" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M3 9L6 3L9 9ZM16 19q4-6 8 0" fill="none" stroke="#2f2a18" stroke-width=".7" opacity=".28"/></pattern></defs><rect x="-1000" y="-1000" width="2500" height="2500" fill="#a9c2cb"/><rect x="-1000" y="-1000" width="2500" height="2500" fill="url(#seaGrid)"/>${LAND.map(p=>`<path d="${p.d}" fill="#e6dec8" stroke="#8e8877" stroke-width="1"/>`).join('')}<text x="180" y="-40" class="sea">NORTH SEA</text><text x="-160" y="300" class="abroad">NETHERLANDS</text><text x="470" y="330" class="abroad">GERMANY</text><text x="20" y="130" class="abroad">Groningen</text><circle cx="460" cy="216" r="3"/><text x="440" y="235" class="abroad">Bremen</text>
-${PROVINCES.map(p=>`<polygon class="province" tabindex="0" role="button" data-p="${p.id}" points="${p.points}"><title>${p.name}</title></polygon><polygon points="${p.points}" fill="url(#landGrain)" pointer-events="none"/><text class="pname" x="${p.label[0]}" y="${p.label[1]}">${p.name}</text>`).join('')}
-<polyline class="river" points="160,500 164,384 152,333 172,216 188,175 142,135 100,125"/><polyline class="river" points="342,198 370,150 395,95"/>
-<polyline class="rail" points="142,129 190,171 180,216 158,333 164,384 310,456 342,198 322,81"/><polyline class="rail" points="114,411 164,384"/>${CITIES.map(([n,x,y],i)=>`<g class="city" data-city="${i}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${n==='Aurich'?5:3}"/><text x="${x+7}" y="${y+4}">${n}</text></g>`).join('')}<g transform="translate(465 45)" pointer-events="none"><circle r="17" fill="none" stroke="#e3c27a" stroke-width="1"/><path d="M0 -16L3 -3L16 0L3 3L0 16L-3 3L-16 0L-3 -3Z" fill="#e3c27a" stroke="#2a2218" stroke-width=".6"/><text y="-20" text-anchor="middle" font-size="9">N</text></g></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const qty=n=>Number(n).toLocaleString('en',{maximumFractionDigits:1});
 const goodsText=o=>Object.entries(o).map(([g,q])=>`${qty(q)} ${g}`).join(' · ')||'None';
@@ -52,13 +47,17 @@ function trend(key,title,formatter){const list=state.history.filter(h=>h.macro&&
 let branch='Industry';
 const fullPages=new Set(['manual','resources','facilities','blueprints','production','worldeconomy','economy','budget','market','trade','labour','statistics','industry','chains','build','goods','queue','urban','people','relations','worldevents','research','defence','procurement','defenceindustry','personnel','models','dynasty','edicts','newspaper','demographics','milExports']);
 function dependencyMap(){const nodes=TECH.filter(t=>t[2]===branch).sort((a,b)=>a[3]-b[3]);const positions=Object.fromEntries(nodes.map((t,i)=>[t[0],[20+(i%3)*250,20+Math.floor(i/3)*110]]));const height=Math.ceil(nodes.length/3)*110;return '<svg class="dependency-map" viewBox="0 0 770 '+height+'" role="img" aria-label="Technology dependency graph"><defs><marker id="tech-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#8e7953"/></marker></defs>'+nodes.flatMap(t=>t[5].filter(id=>positions[id]).map(id=>{const [x,y]=positions[id],[a,b]=positions[t[0]];return '<path d="M'+(x+105)+' '+(y+55)+' V'+(y+78)+' H'+(a+105)+' V'+b+'" fill="none" stroke="#8e7953" stroke-width="2" marker-end="url(#tech-arrow)"/>';})).join('')+nodes.map(t=>{const [x,y]=positions[t[0]];return '<g><rect x="'+x+'" y="'+y+'" width="210" height="55" rx="3" fill="'+(researchStatus(state,t[0])==='Completed'?'#d0c398':'#e8dcc0')+'" stroke="#8e7953"/><text x="'+(x+8)+'" y="'+(y+20)+'" font-size="12">'+t[1]+'</text><text x="'+(x+8)+'" y="'+(y+40)+'" font-size="11">'+t[3]+' · '+researchStatus(state,t[0])+'</text></g>';}).join('')+'</svg>';}
-const collapsed=new Set();
+const collapsed=new Set(['out-relations']);
 function category(r){const out=Object.keys(r[3]);if(out.some(x=>['grain','fish','livestock','milk','bread','meat','flour','wool'].includes(x)))return 'Food & agriculture';if(out.some(x=>['crude','fuel','electricity','coal'].includes(x)))return 'Energy & extraction';if(out.some(x=>['vehicles','ships','machinery'].includes(x)))return 'Engineering & transport';if(out.some(x=>['cloth','clothing','paper'].includes(x)))return 'Consumer industries';return 'Materials & construction';}
 function grouped(items,key,card,prefix){const groups=Map.groupBy?Map.groupBy(items,key):items.reduce((m,x)=>{const k=key(x);m.set(k,[...(m.get(k)||[]),x]);return m;},new Map());return [...groups].map(([k,v])=>`<details class="category-group" data-collapse="${prefix}-${esc(k)}" ${collapsed.has(prefix+'-'+k)?'':'open'}><summary>${esc(k)} <span>${v.length}</span></summary><div class="tech-tree">${v.map(card).join('')}</div></details>`).join('');}
 function artFor(k){return ({'Food & agriculture':'farm','Energy & extraction':'energy','Engineering & transport':'transport','Consumer industries':'industry','Materials & construction':'industry'}[k]||'city');}
-function buildTiles(region){return grouped(RECIPES.map((r,i)=>({r,i})),x=>category(x.r),({r,i})=>`<button type="button" class="build-tile" data-build-tile="${i}" data-region="${region||''}" ${unlocked(state,i)?'':'disabled'}>${photo(recipesPhoto(i))}<strong>${esc(r[0])}</strong><small>${unlocked(state,i)?money(blueprint(i,state).cost):'Locked'}</small></button>`,'buildtiles');}
+let showLocked=false,buildRegion='';
+function buildTiles(region){return '<button class="availability" data-filter="recipes">'+(showLocked?'Show available only':'Show locked facilities')+'</button>'+grouped(RECIPES.map((r,i)=>({r,i})).filter(x=>showLocked||unlocked(state,x.i)),x=>category(x.r),({r,i})=>`<button type="button" class="build-tile" data-build-tile="${i}" data-region="${region||''}" ${unlocked(state,i)?'':'disabled'}>${photo(recipesPhoto(i))}<strong>${esc(r[0])}</strong><small>${unlocked(state,i)?money(blueprint(i,state).cost)+' · '+blueprint(i,state).months+' mo':TECH.find(t=>t[0]===requirement(i))?.[1]||'Locked'}</small></button>`,'buildtiles');}
 function royalProfile(){const m=state.monarch,d=ensureLegacy(state).dynasty;return `<div class="royal-profile">${m.name==='King Theodor I'?photo('e11','portrait'):'<img src="assets/royal-portrait.svg" alt="">'}<div><small>THE CROWN</small><h2>${esc(m.name)}</h2><p>${esc(m.dynasty)} · Age ${age(m.born,state.date)}</p><p>Constitutional monarchy · Aurich</p></div></div><h3>Kingdom of Frisia</h3><p>Alternate-history North Sea kingdom, a UN member since 1945. The Crown oversees postwar reconstruction.</p>${rows([['Population',qty(state.population)],['GDP',money(state.annualGdp)],['Capital',esc(state.capital)],['Literacy',qty(ensureDevelopment(state).development.literacy)+'%']])}<h3>Royal household</h3>${rows(d.members.map(x=>[esc(x.name),esc(x.role)]))}`;}
-function outliner(){const p=ensureProjects(state).projects,dev=ensureDevelopment(state).development;const section=(id,title,body)=>`<details data-collapse="out-${id}" ${collapsed.has('out-'+id)?'':'open'}><summary>${title}</summary>${body}</details>`;return `<header>National Outliner <small>${when(state.date)}</small></header>`+section('relations','Foreign relations',Object.entries(PARTNERS).map(([id,[name]])=>{const x=state.diplomacy.partners[id];return `<div class="relation-line"><span>${esc(name)}</span><b>${x.relation}</b><meter min="0" max="100" value="${x.relation}"></meter><small>${[x.trade?'Trade':'',x.research?'Research':'',x.defence?'Defence':'',x.embargo?'Embargo':''].filter(Boolean).join(' · ')||'No treaty'}</small></div>`}).join('')+'<button data-a="relations">Foreign ministry</button>')+section('events','Events & dispatches',`<p>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} pending dispatches · ${p.event?1:0} royal decision</p>${(dev.events[0]?.headlines||['Reconstruction begins']).slice(0,3).map(h=>'<p>'+esc(h)+'</p>').join('')}<button data-a="interactive">Decisions</button> <button data-a="newspaper">Gazette</button>`)+section('progress','National progress',`<p>Research: ${state.research.active?esc(TECH.find(t=>t[0]===state.research.active.id)?.[1]||'In progress'):'Idle'}</p><p>National projects: ${p.queue.length}</p><button data-a="research">Research</button> <button data-a="queue">Construction</button>`);}
+function outliner(){const p=ensureProjects(state).projects,dev=ensureDevelopment(state).development;const section=(id,title,body)=>`<details data-collapse="out-${id}" ${collapsed.has('out-'+id)?'':'open'}><summary>${title}</summary>${body}</details>`;return `<header>Royal brief <small>${when(state.date)}</small></header>${photo('c1','brief-photo')}<div class="brief-links">
+ <button data-a="${p.event?'interactive':'dispatches'}">${p.event?'Royal decision pending':DISPATCHES.filter(d=>!state.decisions[d.id]).length+' dispatches'} ›</button>
+ <button data-a="goods">Supply · ${report()?pct(report().needsCoverage):'Automatic'} ›</button>
+ <button data-a="queue">Works · ${state.urban.queue.length+state.works.queue.length} active ›</button></div>`+section('relations' ,'Foreign relations',Object.entries(PARTNERS).map(([id,[name]])=>{const x=state.diplomacy.partners[id];return `<div class="relation-line"><span>${esc(name)}</span><b>${x.relation}</b><meter min="0" max="100" value="${x.relation}"></meter><small>${[x.trade?'Trade':'',x.research?'Research':'',x.defence?'Defence':'',x.embargo?'Embargo':''].filter(Boolean).join(' · ')||'No treaty'}</small></div>`}).join('')+'<button data-a="relations">Foreign ministry</button>')+section('events','Events & dispatches',`${(dev.events[0]?.headlines||['Reconstruction begins']).slice(0,3).map(h=>'<p>'+esc(h)+'</p>').join('')}<button data-a="newspaper">Gazette</button>`)+section('progress','National progress',`<p>Research: ${state.research.active?esc(TECH.find(t=>t[0]===state.research.active.id)?.[1]||'In progress'):'Idle'}</p><p>National projects: ${p.queue.length}</p><button data-a="research">Research</button> <button data-a="queue">Construction</button>`);}
 root.addEventListener('toggle',e=>{const k=e.target.dataset?.collapse;if(k){if(e.target.open)collapsed.delete(k);else collapsed.add(k);}},true);
 function register(){
  const list=companies(state),accounts=state.accounts||{};
@@ -173,7 +172,25 @@ if(view==='office')return `<h2>Royal Office</h2><div class="seal">♛</div>`+row
 if(view==='economy')return '<h2>National Accounts</h2>'+rows([['Annualized nominal GDP',money(state.annualGdp)],['Monthly nominal GDP',money(monthlyGdp(state))],['Monthly real GDP (1946 prices)',money(e.realMonthly)],['GDP per capita (annualized)',money(state.annualGdp/state.population)],['Treasury',money(state.treasury)],['Inflation (12 months)',qty(state.inflation)+'%'],['Consumer price index',qty(e.priceIndex)]])+ '<h3>Monthly value added</h3>'+(r?rows([['Tracked industrial value added',money(r.pilotNominal)],['Other economy (fixed baseline)',money(r.otherOutput)],['Public construction value added',money(r.construction)],['Additional public services',money(r.services)]]):'<p>Awaiting first monthly report.</p>')+'<button data-a="budget">Budget & taxation</button><button data-a="statistics">Economic history</button><p class="note">GDP is an annualized monthly run rate, not completed annual GDP. Residual economy held fixed while detailed industry remains a pilot.</p>';
 if(view==='dispatches')return '<h2>Official Dispatches</h2>'+DISPATCHES.map(d=>{const c=state.decisions[d.id];return `<details data-d="${d.id}"><summary>${d.title}${c?' ✓':''}</summary><p>${d.body}</p>${c?`<p><b>Recorded:</b> ${d.options[c.choice]}</p>`:d.options.map((o,i)=>`<button data-choice="${i}">${o}</button>`).join('')}</details>`}).join('');
 const g=state.government||newGovernment();return '<h2>Royal Council</h2>'+photo('c15','register-art')+''+rows([['Royal approval',state.approval+'%'],['Stability',state.stability+'%'],['Parliamentary support',g.support+'%']])+'<h3>National direction</h3>'+Object.entries(DIRECTIONS).map(([id,d])=>'<p>'+d+'</p><button data-direction="'+id+'" '+(g.direction===id||state.turn-g.changedTurn<6?'disabled':'')+'>'+(g.direction===id?'Active':'Adopt direction')+'</button>').join('')+'<p>Direction affects monthly approval based on reconstruction, employment, needs or trade. Change every six months.</p>';}
-function paintMap(){const values=mapValues(state,mapMode),max=Math.max(1,...values.map(x=>x.value));$('#map').setAttribute('aria-label',mapMode+' map of Frisia');root.querySelectorAll('.province').forEach(p=>{const v=values.find(x=>x.id===p.dataset.p);p.style.fill=mapMode==='Political'||mapMode==='Military'?['#b9783f','#8f9a55','#a8604c','#6f8f86','#b59a52','#8a7396'][PROVINCES.findIndex(x=>x.id===p.dataset.p)%6]:mapColor(v.value,max);p.querySelector('title').textContent=v.label;});$('#maplegend').textContent=mapMode==='Military'?'Military · National forces only':mapMode==='Political'?'Political · Kingdom of Frisia':mapMode+' · Light: low / Dark: high · '+values.map(v=>PROVINCES.find(p=>p.id===v.id).name+': '+v.label).join(' | ');}
+function paintMap(){
+ const values=mapValues(state,mapMode),max=Math.max(1,...values.map(x=>x.value));
+ const units={Economy:'Active facilities',Population:'Residents',Infrastructure:'Service capacity',Resources:'Reserves',Trade:'Freight volume'};
+ const thematic=!!units[mapMode], m=$('#map');
+ m.setAttribute('aria-label',mapMode+' map of Frisia');
+ m.dataset.mode=mapMode;
+ const id=view.startsWith('city:')?state.urban.cities[+view.slice(5)].region:view.slice(2);
+ const local=root.classList.contains('local-card');
+ m.querySelectorAll('.province').forEach((el,i)=>{
+  const v=values[i];
+  el.classList.toggle('sel',local&&id===v.id);
+  el.style.fill=thematic?mapColor(v.value,max):['#d2ad72','#a2b995','#d19b79','#9ab8bd','#d3be85'][i];
+  el.querySelector('title').textContent=v.label;
+  m.querySelectorAll('.metric')[i].textContent=thematic?short(v.value):'';
+ });
+ m.querySelectorAll('.city').forEach((el,i)=>el.classList.toggle('selected',local&&view==='city:'+i));
+ $('#maplegend').textContent=units[mapMode]||'★ Aurich   ·   Royal capital';
+ $('#tip').hidden=true;
+}
 function windowTabs(){const items=groups.find(([,list])=>list.some(([id])=>id===view))?.[1];return items&&items.length>1?'<div class="wtabs">'+items.map(([a,l])=>`<button data-a="${a}" class="${a===view?'on':''}">${l}</button>`).join('')+'</div>':'';}
 function alerts(){const open=DISPATCHES.filter(d=>!state.decisions[d.id]).length;return [
 state.resources?.shortages?.length&&['goods','⚠','Factory inputs short'],
@@ -189,34 +206,38 @@ function topStats(){return [['Date','Date',when(state.date),'Current month'],['T
 let value=key,delta='';if(k!=='Date'){const n=state[key],isMoney=['Treasury','GDP','Debt'].includes(k),pct=['Unemployment','Inflation'].includes(k);value=isMoney?'$'+short(n/4):k==='Population'?short(n):n+(pct?'%':'');
 const d=previous?n-previous[key]:0;if(Math.abs(d)>1e-9){const good=['Debt','Unemployment','Inflation'].includes(k)?d<0:d>0;delta=`<i class="${good?'up':'down'}">${d>0?'▲':'▼'}</i>`;}tip+=': '+(isMoney?money(n):qty(n)+(pct?'%':''));}
 return `<div data-k="${k}" title="${tip}"><small>${label}</small><b>${value}${delta}</b></div>`;}).join('');}
+let lastView='';
 function render(){
-paintMap();
-$('#stats').innerHTML=`<button class="royal-flag" data-a="royal" aria-label="Royal menu" aria-expanded="${royalOpen}">${flag}<span>FRISIA</span></button>`+topStats()+'<div class="top-actions"><button data-a="dispatches" title="Dispatches">✉ '+DISPATCHES.filter(d=>!state.decisions[d.id]).length+'</button><button data-a="save" title="Save campaign">▣</button><button data-a="end" title="Advance month">▶</button></div>';
+const context=root.classList.contains('map-only')?'map':view;
+if(context!==lastView){$('#panel').scrollTop=0;lastView=context;}
+
+$('#stats').innerHTML=`<button class="royal-flag" data-a="royal" aria-label="Royal menu" aria-expanded="${royalOpen}">${flag}<span>FRISIA</span></button>`+topStats()+'<div class="top-actions"><button data-a="dispatches" title="Dispatches">✉ '+DISPATCHES.filter(d=>!state.decisions[d.id]).length+'</button><button data-a="save" title="Save campaign">▣</button></div>';
 root.classList.toggle('full-page',(fullPages.has(view)||["projects","interactive"].includes(view))&&!root.classList.contains('map-only'));
 root.classList.toggle('local-card',!root.classList.contains('map-only')&&(view.startsWith('p:')||view.startsWith('city:')));
-$('#royalmenu').hidden=!royalOpen;$('#royalprofile').innerHTML=royalOpen?royalProfile():'';$('#outliner').innerHTML=outliner();
-$('#subnav').innerHTML=(root.classList.contains('map-only')||root.classList.contains('local-card'))?MODES.map(m=>`<button data-mode="${m}" class="${m===mapMode?'on':''}"><span class="round-icon" aria-hidden="true">${({Political:"◇",Economy:"¤",Infrastructure:"↔",Resources:"◆",Population:"♟",Military:"⚔",Trade:"⇄"})[m]}</span><span>${m}</span></button>`).join(''):(groups.find(([n])=>n===activeGroup)?.[1]||[]).map(([a,l])=>`<button data-a="${a}" class="${view===a?'on':''}"><span class="round-icon" aria-hidden="true">${({economy:"¤",budget:"▤",market:"⇄",build:"▦",research:"⌬",models:"⚔"})[a]||"◇"}</span><span>${l}</span></button>`).join('');
+paintMap();$('#royalmenu').hidden=!royalOpen;$('#royalprofile').innerHTML=royalOpen?royalProfile():'';$('#outliner').innerHTML=outliner();
+$('#subnav').innerHTML=(root.classList.contains('map-only')||root.classList.contains('local-card'))?MODES.filter(m=>m!=='Military').map(m=>`<button data-mode="${m}" class="${m===mapMode?'on':''}"><span class="round-icon" aria-hidden="true">${({Political:"◇",Economy:"¤",Infrastructure:"↔",Resources:"◆",Population:"♟",Military:"⚔",Trade:"⇄"})[m]}</span><span>${m}</span></button>`).join(''):(groups.find(([n])=>n===activeGroup)?.[1]||[]).map(([a,l])=>`<button data-a="${a}" class="${view===a?'on':''}"><span class="round-icon" aria-hidden="true">${({economy:"¤",budget:"▤",market:"⇄",build:"▦",research:"⌬",models:"⚔"})[a]||"◇"}</span><span>${l}</span></button>`).join('');
+if(!root.classList.contains('map-only')&&!root.classList.contains('local-card'))$('#subnav').innerHTML='<button data-a="map">‹ Map</button><button data-a="goods">Logistics</button><button data-a="queue">Queue</button><button data-a="research">Research</button>';
 $('#panel').innerHTML='<button class="close-panel" data-a="map" aria-label="Return to map" title="Close (Esc)">✕</button><button class="widen" title="Widen or narrow window" aria-label="Widen or narrow window">⤢</button>'+windowTabs()+'<input class="find" type="search" placeholder="Search this window…" aria-label="Search this window">'+panel();
 root.classList.toggle('wide',wide);
-const head=$('#panel h2');if(head)$('#panel .close-panel').before(head);
+if(buildRegion&&$('#build-region'))$('#build-region').value=buildRegion;const head=$('#panel h2');
+if(head)$('#panel .widen').after(head);
+$('#panel .find').hidden=!['industry','facilities','chains','goods','manual','models','production','blueprints','research','build','relations','newspaper','urban'].includes(view);
+const selected=$('#panel .wtabs .on');
+if(selected)selected.parentElement.scrollLeft=selected.offsetLeft-55;
+
 $('#paper').dataset.ready='';
 $('#panel .widen').onclick=()=>{wide=!wide;root.classList.toggle('wide',wide);};
 $('#panel .find').oninput=e=>{const q=e.target.value.toLowerCase();root.querySelectorAll('#panel .tech-node,#panel .build-tile,#panel details,#panel>p:not(.note)').forEach(x=>x.hidden=!!q&&!x.textContent.toLowerCase().includes(q));if(q)root.querySelectorAll('#panel details:not([hidden])').forEach(d=>d.open=true);};
 $('#alerts').innerHTML=alerts().map(([a,i,t])=>`<button data-a="${a}" title="${t}" aria-label="${t}">${i}</button>`).join('');root.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.group===activeGroup&&!root.classList.contains('map-only')||b.dataset.a==='map'&&root.classList.contains('map-only')));updateQuote();
-$('#paper').innerHTML=`<h3>The Aurich Gazette</h3><small>${when(state.date)}</small><p>${state.turn?(state.development?.events[0]?.headlines[0]||'Monthly report published.'):'King Theodor I begins his reign as the nation turns to rebuilding.'}</p><small>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} dispatch(es) await His Majesty.</small>`+journal();}
+$('#paper').innerHTML=`<details><summary>♛ &nbsp; Royal journal</summary><h3>The Aurich Gazette</h3><small>${when(state.date)}</small><p>${state.turn?(state.development?.events[0]?.headlines[0]||'Monthly report published.'):'King Theodor I begins his reign as the nation turns to rebuilding.'}</p><small>${DISPATCHES.filter(d=>!state.decisions[d.id]).length} dispatch(es) await His Majesty.</small>`+journal()+'</details>';}
 function journal(){const goals=[['Put people to work (jobless ≤ 8%)',8/state.unemployment],['Steady the realm (stability 75)',state.stability/75],['Win the people (approval 85)',state.approval/85],['Modernise (3 technologies)',(state.research?.completed?.length||0)/3],['Lighten the debt (below $150M)',150e6/(state.debt/4||1)]];
 const change=previous?'<details open><summary>This month</summary>'+[['Treasury','treasury',1],['GDP','annualGdp',1],['Debt','debt',1],['Jobless','unemployment'],['Approval','approval']].map(([l,k,m])=>{const d=state[k]-previous[k];return `<p>${l}<span>${d>0?'+':d<0?'−':''}${m?'$'+short(Math.abs(d)/4):qty(Math.abs(d))}</span></p>`;}).join('')+'</details>':'';
 return change+'<details open><summary>Royal journal</summary>'+goals.map(([t,v])=>`<label>${v>=1?'✔ ':''}${t}<progress max="1" value="${Math.min(1,v)}"></progress></label>`).join('')+'</details>';}
 function updateQuote(){const form=$('#tradeform');if(!form)return;const f=new FormData(form),price=state.market.prices[f.get('good')]*(f.get('direction')==='export'?.9*(2-tradeFactor(state,f.get('partner'))):tradeFactor(state,f.get('partner'))),amount=Number(f.get('qty'));$('#tradequote').textContent=money(price)+' / tonne · Total '+money(Math.max(0,amount||0)*price);}
-root.addEventListener('input',e=>{if(e.target.closest('#tradeform'))updateQuote();});
-root.addEventListener('change',e=>{if(e.target.closest('#tradeform'))updateQuote();});
+root.addEventListener('input',e=>{if(e.target.id==='build-region')buildRegion=e.target.value;if(e.target.closest('#tradeform'))updateQuote();});
+root.addEventListener('change',e=>{if(e.target.id==='build-region')buildRegion=e.target.value;if(e.target.closest('#tradeform'))updateQuote();});
 const draw=()=>$('#map').setAttribute('viewBox',box.join(' '));
 function zoom(f){const [x,y,w,h]=box,nw=Math.min(1600,Math.max(120,w*f)),k=nw/w;box=[x+(w-nw)/2,y+(h-h*k)/2,nw,h*k];draw();}
-function neighbours(){const m=$('#map'),tones=['#a99a78','#8f9b7e','#b0917f','#9a93a8','#c0ab74','#87999a'],pt=m.createSVGPoint(),first=m.querySelector('.province');
-m.querySelectorAll('path[fill="#e6dec8"]').forEach((el,i)=>{const name=LAND[i].name;el.style.fill=tones[i%tones.length];el.insertAdjacentHTML('afterbegin',`<title>${name} · foreign relations</title>`);el.classList.add('foreign');el.onclick=()=>{view='relations';activeGroup='Diplomacy';root.classList.remove('map-only');root.classList.add('show');render();};
-let n=0,x=0,y=0;for(let a=-220;a<=720;a+=20)for(let b=-200;b<=620;b+=20){pt.x=a;pt.y=b;if(el.isPointInFill(pt)){n++;x+=a;y+=b;}}
-if(n>5){pt.x=x/n;pt.y=y/n;if(el.isPointInFill(pt))first.insertAdjacentHTML('beforebegin',`<text class="nation" x="${x/n}" y="${y/n}">${name.toUpperCase()}</text>`);}});
-m.querySelectorAll('.abroad').forEach(t=>{if(/NETHERLANDS|GERMANY/.test(t.textContent))t.remove();});}
 function gestures(){const m=$('#map'),pts=new Map();let moved=0;
 m.onpointerdown=e=>{if(!pts.size)moved=0;pts.set(e.pointerId,e);};
 m.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const other=[...pts.values()].find(p=>p.pointerId!==e.pointerId);
@@ -225,9 +246,14 @@ else{const k=1/m.getScreenCTM().a,dx=e.clientX-a.clientX,dy=e.clientY-a.clientY;
 pts.set(e.pointerId,e);};
 m.onpointerup=m.onpointercancel=m.onpointerleave=e=>pts.delete(e.pointerId);
 m.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87);};
-const pick=e=>{const city=e.target.closest('[data-city]');if(city&&!(e.type==='click'&&moved>6)){view='city:'+city.dataset.city;root.classList.remove('map-only');root.classList.add('show');render();return;}const p=e.target.dataset.p;if(!p||(e.type==='click'&&moved>6))return;m.querySelectorAll('.province').forEach(x=>x.classList.toggle('sel',x.dataset.p===p));root.classList.remove('map-only');view='p:'+p;root.classList.add('show');render();};
-m.onclick=pick;m.onkeydown=e=>{if(e.key==='Enter')pick(e);};}
-function start(s){previous=null;state=ensureResearch(ensureDiplomacy(ensureEconomy({...s,industry:s.industry||newIndustry(),market:s.market||newMarket(),works:s.works||newWorks(),urban:s.urban||newUrban(s.population)})));view='cabinet';mapMode='Political';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='map-only';royalOpen=false;activeGroup='Economy';
+const pick=e=>{
+if(e.type==='click'&&moved>6)return;
+royalOpen=false;
+if(e.target.closest('.foreign')){root.querySelector('[data-group=Diplomacy]').click();return;}
+if(!e.target.closest('[data-city],[data-p]')){root.querySelector('nav [data-a=map]').click();return;}
+const city=e.target.closest('[data-city]');if(city&&!(e.type==='click'&&moved>6)){view='city:'+city.dataset.city;root.classList.remove('map-only');root.classList.add('show');render();return;}const p=e.target.dataset.p;if(!p||(e.type==='click'&&moved>6))return;m.querySelectorAll('.province').forEach(x=>x.classList.toggle('sel',x.dataset.p===p));root.classList.remove('map-only');view='p:'+p;root.classList.add('show');render();};
+m.onclick=pick;m.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();pick(e)};};}
+function start(s){previous=null;wide=false;showLocked=false;buildRegion='';state=ensureResearch(ensureDiplomacy(ensureEconomy({...s,industry:s.industry||newIndustry(),market:s.market||newMarket(),works:s.works||newWorks(),urban:s.urban||newUrban(s.population)})));view='cabinet';mapMode='Political';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='map-only';royalOpen=false;activeGroup='Economy';
 root.innerHTML=`<header id="stats"></header>
 <nav aria-label="Ministries"><button data-a="map" title="Return to map">◇ <span>Map</span></button>${groups.map(([name])=>`<button data-group="${name}">${NAV_ICONS[NAV.findIndex(([n])=>n===name)]} <span>${name==='Population'?'Society':name}</span></button>`).join('')}</nav>
 <div id="royalmenu" hidden><div id="royalprofile"></div>${royalGroups.map(([n,items])=>`<section><h3>${n}</h3>${items.map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</section>`).join('')}<section><h3>System</h3><button data-a="save">Save</button><button data-a="exit">Save & Exit</button></section></div>
@@ -235,16 +261,16 @@ root.innerHTML=`<header id="stats"></header>
 <aside id="outliner" aria-label="National outliner"></aside><aside id="panel"></aside>
 <footer><div id="subnav"></div><span id="status" role="status"></span><button data-a="end">End Month ▸</button></footer>`;
 root.querySelectorAll('.navgroup').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)root.querySelectorAll('.navgroup').forEach(other=>{if(other!==d)other.open=false;});}));
-root.onkeydown=null;document.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden&&!root.classList.contains('map-only'))root.querySelector('.close-panel')?.click();};
-gestures();draw();render();neighbours();
+root.onkeydown=null;document.onkeydown=e=>{if(e.key==='Escape'&&!root.hidden){if(royalOpen){royalOpen=false;render()}else root.querySelector('nav [data-a=map]').click()}};
+gestures();draw();render();
 $('#home').onclick=()=>{box=[0,0,500,540];draw();};
 $('#layers').onclick=()=>$('#stage').classList.toggle('clean');
 const tip=$('#tip'),m=$('#map');m.addEventListener('pointermove',e=>{const id=e.target.dataset?.p;if(!id||e.buttons||e.pointerType==='touch'){tip.hidden=true;return;}const r=regionStats(state,id),box2=$('#stage').getBoundingClientRect();tip.innerHTML=`<b>${PROVINCES.find(x=>x.id===id).name}</b>Population ${qty(r.population)}<br>GDP ${money(r.gdp)}<br>Employed ${qty(r.employed)}`;tip.hidden=false;tip.style.left=Math.min(e.clientX-box2.left+14,box2.width-180)+'px';tip.style.top=Math.min(e.clientY-box2.top+14,box2.height-90)+'px';});
 m.addEventListener('pointerleave',()=>tip.hidden=true);}
 async function persist(){try{await save(state);dirty=false;cont.disabled=false;$('#status').textContent='Saved';return true;}catch{alert('The campaign could not be saved.');return false;}}
-root.onclick=async e=>{if(e.target.closest('.navgroup summary')&&root.classList.contains('nav-compact')){root.classList.remove('nav-compact');root.querySelector('[data-a=navtoggle]').setAttribute('aria-expanded','true');}const b=e.target.closest('button');if(!b||busy)return;const {a,choice}=b.dataset;if(b.dataset.buildTile!==undefined){const i=Number(b.dataset.buildTile),region=b.dataset.region||$("#build-region")?.value;if(!region)return; try{const next=build(state,i,region);if(!confirm("Commission "+RECIPES[i][0]+" · "+money(state.treasury-next.treasury)+" including freight?"))return;state=next;dirty=true;render();$("#status").textContent="Construction commissioned";}catch(err){alert(err.message);}return;}if(b.dataset.mode){mapMode=b.dataset.mode;render();return;} if(b.dataset.resource){try{state=resourceAction(state,b.dataset.resource);dirty=true;render();}catch(e){alert(e.message);}return;}
-if(a==='royal'){royalOpen=!royalOpen;render();return;}
-if(b.dataset.group){activeGroup=b.dataset.group;royalOpen=false;view=groups.find(([n])=>n===activeGroup)[1][0][0];root.classList.remove('map-only');render();return;}
+root.onclick=async e=>{if(e.target.closest('.navgroup summary')&&root.classList.contains('nav-compact')){root.classList.remove('nav-compact');root.querySelector('[data-a=navtoggle]').setAttribute('aria-expanded','true');}const b=e.target.closest('button');if(!b||busy)return;const {a,choice}=b.dataset;if(royalOpen&&a!=='royal'&&a!=='save'){royalOpen=false;$('#royalmenu').hidden=true;$('.royal-flag').setAttribute('aria-expanded','false');}if(b.dataset.filter){showLocked=!showLocked;render();return;}if(b.dataset.buildTile!==undefined){const i=Number(b.dataset.buildTile),region=b.dataset.region||$("#build-region")?.value;if(!region)return; try{const next=build(state,i,region);if(!confirm("Commission "+RECIPES[i][0]+" · "+money(state.treasury-next.treasury)+" including freight?"))return;state=next;dirty=true;render();$("#status").textContent="Construction commissioned";}catch(err){alert(err.message);}return;}if(b.dataset.mode){mapMode=b.dataset.mode;render();return;} if(b.dataset.resource){try{state=resourceAction(state,b.dataset.resource);dirty=true;render();}catch(e){alert(e.message);}return;}
+if(a==='royal'){royalOpen=!royalOpen;$('#royalmenu').hidden=!royalOpen;$('#royalprofile').innerHTML=royalOpen?royalProfile():'';b.setAttribute('aria-expanded',String(royalOpen));return;}
+if(b.dataset.group){activeGroup=b.dataset.group;royalOpen=false;view=activeGroup==='Buildings'?'build':groups.find(([n])=>n===activeGroup)[1][0][0];root.classList.remove('map-only');render();return;}
 if(a&&a!=='save')royalOpen=false;
 if(a==='navtoggle'){const compact=root.classList.toggle('nav-compact');b.setAttribute('aria-expanded',String(!compact));if(compact)root.querySelectorAll('.navgroup').forEach(d=>d.open=false);}
 else if(b.dataset.project||b.dataset.event!==undefined){try{state=b.dataset.project?startProject(state,b.dataset.project):respondEvent(state,Number(b.dataset.event));dirty=true;render();}catch(err){alert(err.message);}}
@@ -262,7 +288,7 @@ else if(a==='end'){busy=true;b.disabled=true;previous=state;state=endMonth(state
 else if(a==='in'||a==='out')zoom(a==='in'?.8:1.25);
 else if(a==='save')await persist();
 else if(a==='exit'){if(await persist()){root.hidden=true;menu.hidden=false;}}
-else if(a==='map'){root.classList.remove('show','full-page');root.classList.add('map-only');render();}
+else if(a==='map'){view='cabinet';wide=false;root.classList.remove('show','full-page');root.classList.add('map-only');render();}
 else if(a){const g=groups.find(([n,items])=>items.some(([id])=>id===a));if(g)activeGroup=g[0];root.classList.remove('map-only');view=a;root.classList.add('show');render();}};
 root.addEventListener('submit',e=>{if(busy){e.preventDefault();return;}if(e.target.matches('.modelOrder')){
  e.preventDefault();const f=new FormData(e.target),id=Number(e.target.dataset.id);

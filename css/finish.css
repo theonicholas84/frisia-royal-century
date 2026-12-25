@@ -1,0 +1,90 @@
+.background{background:linear-gradient(95deg,#0d232ce8,#14263270),url(../assets/photos/c1.webp) center/cover}
+.main-menu{background:linear-gradient(110deg,#102429f2,#102329da);border:1px solid #b89959;outline-offset:5px}
+.main-menu .menu-buttons button{padding:15px 20px}
+#game{--bar:linear-gradient(#1f3439,#102329);--gold-dark:#927849;--gold:#ebcd8e;--brass:linear-gradient(#eed198,#bc955b)}
+#game #stats{gap:0;padding:6px 10px;min-height:57px;border-bottom-width:1px;overflow:hidden}
+#game #stats>div[data-k]{border:0;border-left:1px solid #e9c98e33;background:none;min-width:0;padding-inline:clamp(6px,1vw,20px)}
+#game #stats>div[data-k=Date]{color:#f7e5ba;flex-shrink:0}
+#game #stats .top-actions button{background:none;border:0;padding:6px;font-size:19px}
+#game #stats .royal-flag{border:none;background:none;flex-shrink:0;box-shadow:none}
+#game nav{border-right-width:1px;gap:2px;padding:7px 4px}
+#game nav button{font-size:13px;padding:12px 0;box-shadow:none;border:0;background:none;gap:5px}
+#game nav button.on{background:#365158;color:#ffe4a4;box-shadow:inset 3px 0 var(--gold)}
+#game #stage{isolation:isolate}
+#stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 48px #211b1650;pointer-events:none}
+#map .province{stroke:#584e38;stroke-width:1.2;filter:none}
+#map .province:is(:hover,:focus,.sel){stroke:#fff1b8;stroke-width:2.6;filter:brightness(1.08)}
+#map .city text,#map .pname,#map .metric{font-family:Georgia,serif;paint-order:stroke;stroke:#f6e8c5;stroke-width:2.8px;stroke-linejoin:round;fill:#262722}
+#map .pname{letter-spacing:1.35px;font-size:11px;font-weight:bold}
+#map .city text{font-size:10.7px}
+#map .metric{font-size:11px;font-weight:bold;fill:#183845}
+#map .city:is(:focus,:hover,.selected) circle{fill:#fff;stroke:#8b3f25;stroke-width:2.6}
+#map .rail{stroke:#4b3c30;stroke-dasharray:3 3;stroke-width:1.2;opacity:.68}
+#map[data-mode=Infrastructure] .rail{opacity:1;stroke-width:2.4}
+#map .river{stroke:#48839a;stroke-width:2}
+#map .sea{font:italic 14px Georgia;letter-spacing:5px;opacity:.92}
+#map .abroad{font-size:11px;opacity:.85;letter-spacing:1px}
+#map .nation{font:italic 14px Georgia;letter-spacing:3px;opacity:.6}
+#game #stage.clean .metric{display:none}
+#game #maplegend{right:9px;left:auto;bottom:9px;padding:6px 10px;font:13px Georgia;max-width:48%}
+#game #paper{width:max-content;max-width:min(240px,55%);padding:0 10px;bottom:9px;font-size:14px}
+#paper>details>summary{border:0;font-size:13px}
+#game #alerts{gap:5px}
+#game #alerts button{background:#1a333a;border:1px solid #d6b574;width:34px;height:34px;font-size:16px;box-shadow:0 2px 6px #0003}
+#game #alerts [data-a=dispatches],#game #alerts [data-a=goods]{background:#803c2e}
+#game #outliner{border-left-width:1px;background:#11252a;padding:12px;color:#ede3ca}
+#outliner header{font-size:20px;border:0}
+.brief-photo{width:100%;height:90px;object-fit:cover;filter:sepia(.3);border:1px solid #b99c61}
+#game .brief-links button{display:block;width:100%;background:none;text-align:left;box-shadow:none;border:0;border-bottom:1px solid #c2ac763d;padding:10px 2px;font-size:15px}
+#outliner summary{font-size:15px}
+#game footer{border-top-width:1px;gap:6px;padding:6px 12px}
+#game #subnav{gap:8px;justify-content:safe center;scrollbar-width:thin;align-items:center}
+#game #subnav button{box-shadow:none;font-size:13px;padding:1px 6px}
+#game footer [data-a=end]{background:var(--brass);color:#1c2828;padding:11px 18px;border-width:1px}
+#game #panel{scrollbar-width:thin;overflow-x:hidden}
+#game #panel h2{font-size:21px;line-height:1.25;padding:7px 39px;border:0;color:#f2dba8}
+#game #panel .wtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:4px;overflow:visible;padding:0 0 8px;border-bottom-width:1px}
+#game #panel .wtabs button{font-size:14px;white-space:normal;border-radius:2px;padding:7px 3px}
+#game #panel .category-group .tech-tree{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+#game #panel .build-grid .tech-tree,#game #panel .small-tiles{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}
+#game #panel .build-tile{color:#f4e8ca;background:#24383b;padding:4px;overflow-wrap:anywhere}
+#game #panel .build-tile:hover{background:#395358;color:#fff}
+#game #panel .build-tile small{color:#ecd095;font-size:12px}
+#game #panel .build-tile strong{font-size:14px}
+#game #panel details .rates button{width:auto}
+#game #panel dl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;overflow-wrap:anywhere}
+#game:not(.map-only) #paper,#game:not(.map-only) #alerts,#game:not(.map-only) #outliner{display:none}
+#game:not(.map-only):not(.local-card) #subnav{visibility:visible;justify-content:flex-start}
+#game:not(.map-only):not(.local-card) #subnav button{flex-direction:row;gap:7px;font-size:15px}
+@media(min-width:751px){
+#game:not(.map-only) #panel{grid-area:map;position:relative;inset:auto;justify-self:start;width:min(525px,62%);height:calc(100% - 16px);max-height:none;padding:14px;margin:8px;z-index:3}
+#game.local-card #panel{width:min(370px,49%);justify-self:end}
+#game.wide:not(.map-only) #panel{width:min(930px,95%)}
+#game.local-card .zoom{left:8px;right:auto}
+}
+@media(max-width:1230px){#game #stats>div:is([data-k=Approval],[data-k=Debt],[data-k=Inflation]){display:none}}
+@media(max-width:930px){#game #stats>div:is([data-k=Stability],[data-k=Unemployment]){display:none}}
+@media(max-width:750px){
+#game #stats{padding:3px;min-height:48px}
+#game #stats>div[data-k=GDP],#game #stats>div[data-k]::before,#stats .royal-flag span,#game .top-actions [data-a=save]{display:none}
+#game #stats>div[data-k]{display:flex;flex-direction:column;padding:2px 6px}
+#game #stats b{font-size:14px!important}
+#game #stats .royal-flag{padding:2px}
+#game nav{justify-content:safe center;align-items:center;overflow:auto;padding:2px}
+#game nav button{font-size:12px;padding:6px;flex-shrink:0}
+#game nav button span{margin:0}
+#game #outliner,#game #maplegend{display:none}
+#game footer{padding:4px;min-height:56px}
+#game footer [data-a=end]{font-size:13px;padding:10px 6px}
+#game #subnav{gap:2px}#game #subnav button{font-size:11px;min-width:53px;padding:2px}
+#game #panel h2{font-size:18px}
+#game.wide:not(.map-only) #panel{height:94%;max-height:94%}
+#game #panel .wtabs{grid-template-columns:repeat(3,1fr)}
+#game .zoom{top:6px}
+#game #paper{max-width:70%}
+#game #royalmenu{top:48px;max-height:calc(100% - 56px)}
+}
+@media(max-width:535px){#game #stats>div[data-k=Population]{display:none}#game #stats .top-actions button{padding:2px;font-size:15px}}
+@media(min-width:751px){#game.local-card:not(.wide) #stage{margin-right:min(386px,calc(49% + 16px))}#game.local-card:not(.wide) #panel{background:#13262b}}
+@media(max-width:750px){#game.local-card:not(.wide) #stage{height:42%;align-self:start}#game.local-card #map .city text{font-size:14px}#game.local-card #panel{width:100%;height:58%;max-height:58%;align-self:end}}
+#game #panel .find[hidden]{display:none!important}
