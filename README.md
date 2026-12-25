@@ -55,3 +55,9 @@ Map outliner, royal profile with original SVG illustration, grouped enterprise a
 
 ### RC2
 Compact regional inspectors, direct construction tiles, transparent circular footer icons and top-bar dispatch/save/advance shortcuts. Eight local original SVG category illustrations (not photographs). Existing simulation unchanged. Browser visual testing pending.
+
+## UI v5 • RC3
+Based on the uploaded UI v4. Serve the extracted root over HTTP. No build step. Run npm test.
+Buildings → Logistics shows national coverage, factory shortages and automatic orders. Each month factories reserve local inputs before sharing surplus. Freight benefits from completed transport projects. Market-listed shortages use a shared monthly import budget (1% of available cash, maximum USD 300,000). Backup imports default on, including existing saves. Disable under Supply policy. Surplus exports are a separate optional setting. Manual shipment and production recipes remain accessible here.
+Construction uses local materials then domestic warehouses, independently of monthly factory capacity. The confirmation includes freight. A national shortage still blocks the project.
+All 80 WebP scenes are AI-generated game illustrations. They depict fictional reconstructions and are not historical evidence. No archival photos were copied. See assets/scenes.json for the mapping.
