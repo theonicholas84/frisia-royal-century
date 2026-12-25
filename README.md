@@ -40,3 +40,9 @@ Expanded technology and facility catalogues, administrative tax and operating mo
 Extract into the repository root. No build required. Run npm test.
 Industry shows monthly estimated results at transfer prices. Costs include inputs, 65% of positive value added for wages, fixed overhead and estimated business tax. The macro budget already includes business tax. Only dividends credit the treasury. The default payout is 25% of current profit after prior losses. Retained earnings are accounting balances.
 Arsenal & Showcase tracks actual deliveries and funded output. Imports use the existing abstract category price and supplier rules, without historical supplier restrictions. Unclassified reserves are consumed or exported first, then older models. Production selects one model per category across all enabled factories. Legacy milestones do not grant extra stock. Existing saves initialize the additional fields during play.
+
+## v0.9.7 — Natural Resources & Industrial Expansion
+Finite fictional deposits, technology-gated North Sea survey, automatic domestic industrial freight, optional civilian surplus trade, six additional facilities and three technologies. No independent rail network or gas commodity yet.
+
+## 0.9.8 — Grand Strategy Interface
+Six ministry categories, contextual footer, fictional flag royal menu, floating province/city inspector, cartographic styling. All previous actions retained. Geographic vectors remain approximate; no new economic balancing or browser verification in this release.

@@ -1,3 +1,4 @@
+import {supplyMonth,autoTradeMonth} from './resources.js';
 import {ensureProjects,projectsMonth,projectBonus} from './projects.js';
 import {arsenalMonth} from './arsenal.js';
 import {ensureDevelopment,demographicsMonth,edictMonth,newsMonth,active} from './development.js';
@@ -21,12 +22,14 @@ export function age(born,{year,month}){const [y,m,d]=born.split('-').map(Number)
 export const monthlyGdp=s=>s.annualGdp/12;
 export const nextMonth=({year,month})=>month===12?{year:year+1,month:1}:{year,month:month+1};
 const steps=[
-s=>({...s,works:s.works||newWorks(),urban:s.urban||newUrban(s.population),market:s.market||newMarket()}),
+s=>({...s,works:s.works||newWorks(),urban:s.urban||newUrban(s.population),market:s.market||newMarket(),industry:s.industry||newIndustry()}),
 ensureEconomy,
 ensureDevelopment,
 ensureProjects,
 edictMonth,
-s=>({...s,industry:industrialMonth(s.industry||newIndustry(),{industry:(productivity(s).industry+projectBonus(s,"industry"))*(active(s,"industry")?1.1:1),farm:productivity(s).farm*(active(s,"farm")?1.15:1)})}),
+supplyMonth,
+s=>({...s,industry:industrialMonth(s.industry||newIndustry(),{industry:(productivity(s).industry+projectBonus(s,"industry"))*(active(s,"industry")?1.1:1),farm:productivity(s).farm*(active(s,"farm")?1.15:1)},s.resources.reserves)}),
+autoTradeMonth,
 marketMonth,
 economyMonth,
 worksMonth,
