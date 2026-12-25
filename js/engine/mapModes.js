@@ -1,0 +1,6 @@
+import {PROVINCES} from '../data/world.js';
+import {regionStats} from './regional.js';
+import {ensureResources} from './resources.js';
+export const MODES=['Political','Economy','Infrastructure','Resources','Population','Military','Trade'];
+export function mapValues(s,mode){return PROVINCES.map(p=>{const r=regionStats(s,p.id),resources=ensureResources(s).resources;let value=0,label='';switch(mode){case 'Economy':value=r.plants.filter(x=>x.enabled).length;label=value+' active facilities';break;case 'Infrastructure':value=r.cities.reduce((a,c)=>a+Object.values(c.services).filter(Number.isFinite).reduce((x,y)=>x+y,0),0);label=Math.round(value).toLocaleString()+' service capacity';break;case 'Resources':value=Object.values(resources.reserves[p.id]||{}).reduce((a,b)=>a+b,0);label=Math.round(value).toLocaleString()+' reserve units';break;case 'Population':value=r.population;label=value.toLocaleString()+' residents';break;case 'Trade':value=resources.report.filter(x=>x.from===p.id||x.to===p.id).reduce((a,x)=>a+x.amount,0);label=Math.round(value).toLocaleString()+' freight units';break;case 'Military':label='National forces; no regional deployment data';break;default:label=p.name;}return {id:p.id,value,label};});}
+export function mapColor(value,max){return ['#e3d9b8','#c5c9a1','#94b1a1','#648f91','#386779'][Math.min(4,Math.floor(4*value/Math.max(1,max)))];}

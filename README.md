@@ -46,3 +46,9 @@ Finite fictional deposits, technology-gated North Sea survey, automatic domestic
 
 ## 0.9.8 — Grand Strategy Interface
 Six ministry categories, contextual footer, fictional flag royal menu, floating province/city inspector, cartographic styling. All previous actions retained. Geographic vectors remain approximate; no new economic balancing or browser verification in this release.
+
+## 0.9.9 — Map Modes
+Contextual map toolbar, regional thematic shading and legends. Economy uses active facilities; infrastructure uses aggregate service capacity; trade uses recorded regional freight. Military has no regional deployment data. Existing approximate map geometry and economic model retained. 60 automated tests pass; browser and long-run balancing not verified.
+
+## 1.0.0 RC1
+Map outliner, royal profile with original SVG illustration, grouped enterprise and facility registers, larger typography. Mobile outliner hidden. No external photos.
