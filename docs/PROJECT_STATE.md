@@ -21,3 +21,6 @@ Added 25 goods, 15 fixed facilities, provincial stocks, monthly input-limited pr
 
 ## 0.2.1
 Market consumption after production, six household needs, bounded scarcity prices, public imports paid from treasury. Opening shares and demand rates fictional; no private household budgets, exports or GDP linkage yet. Natural Earth low-resolution modern country outlines (public domain) are backdrop only; fictional provincial polygons remain approximate. No historical occupation boundaries. Menu restyled; browser interaction not independently tested. Legacy saves initialize market on load.
+
+## Current milestone 0.2.2
+Construction and freight state is additive (`works`), initialized for old saves. Plant instance IDs are distinct from recipe IDs. Construction and deliveries resolve after production and household consumption, so their output/input becomes usable next turn. Costs and durations are provisional. Navigation uses expandable categories and disabled future sections. Next: urban development, route capacity and national economic accounting. Browser verification pending.

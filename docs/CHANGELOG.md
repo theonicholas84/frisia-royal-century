@@ -8,3 +8,9 @@ See PROJECT_STATE.md for implemented industrial pilot, assumptions and limitatio
 
 ## 0.2.1
 Market and population panel, public imports, geographic backdrop and navigation redesign.
+
+## 0.2.2 — Construction & Logistics
+- Expandable ministry navigation, production-chain and population panels.
+- Public construction reserves materials and treasury, completes in 2–4 turns.
+- Domestic freight reserves stock and charges FM 12 per quantity unit; arrives at month end.
+- 14 Node tests pass; browser UI not tested. No route capacity, distance, cancellation, private construction or dynamic GDP yet. Existing map unchanged.
