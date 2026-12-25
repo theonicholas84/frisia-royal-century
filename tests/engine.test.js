@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {newState,endMonth,decide,age,monthlyGdp} from '../js/engine/game.js';
+import {validate,SCHEMA} from '../js/save/storage.js';
+test('start values',()=>{const s=newState();assert.equal(monthlyGdp(s),230e6);assert.equal(age(s.monarch.born,s.date),23);});
+test('calendar, age, cash flow',()=>{let s=newState();for(let i=0;i<12;i++)s=endMonth(s,i);
+assert.deepEqual(s.date,{year:1947,month:1});assert.equal(age(s.monarch.born,s.date),24);assert.equal(s.treasury,192e6);assert.equal(s.cashFlow.revenue,41.4e6);assert.equal(s.history.length,12);
+assert.equal(age(s.monarch.born,{year:1946,month:7}),24);});
+test('duplicate turn rejected',()=>{const s=endMonth(newState(),0);assert.throws(()=>endMonth(s,0));});
+test('decision recorded once',()=>{const s=decide(decide(newState(),'un',1),'un',2);assert.equal(s.decisions.un.choice,1);});
+test('save validation',()=>{assert.ok(validate({version:SCHEMA,state:newState()}));assert.ok(!validate({version:9,state:newState()}));assert.ok(!validate(undefined));assert.ok(!validate({version:SCHEMA,state:{}}));});

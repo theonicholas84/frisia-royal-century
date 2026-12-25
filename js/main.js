@@ -13,28 +13,6 @@ function showModal(title, content) {
     modal.showModal();
 }
 
-document.getElementById("newGame")
-    .addEventListener("click", () => {
-
-        showModal(
-            "The Beginning of a New Reign",
-            `Aurich, 1 January 1946.
-
-The war is over.
-
-The Kingdom of Frisia has regained its
-sovereignty and joined the United Nations.
-
-At the age of 23, King Theodor I ascends
-the throne of the House of Cirksena.
-
-A nation awaits its future.
-
-Campaign engine coming in Version 0.1.0.`
-        );
-
-    });
-
 document.getElementById("history")
     .addEventListener("click", () => {
 
