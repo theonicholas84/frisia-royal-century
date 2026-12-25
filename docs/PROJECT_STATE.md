@@ -46,3 +46,9 @@ Testing: 22/22 Node automated tests passed, syntax checked. Includes 120 monthly
 
 ## Current release v0.5.0
 Royal Council and fixed USD presentation implemented. Internal FM save units unchanged. Next: Diplomacy.
+
+## v0.6.0
+Eight bilateral partners; trade quotes, embargoes, aid and diplomatic costs integrated with public cash ledger. Historical timeline anchors, not dynamic foreign AI. Research and defence flags reserved for later releases. Next: technology and research. Browser testing outstanding.
+
+## 0.7.0
+Research state is additive; old saves initialize empty research. 15 initial plants remain unchanged, 14 advanced recipes append IDs. Research expenses recorded as investment cash flow, not construction value added. New facilities use existing commodity proxies and provisional jobs/costs; no distinct semiconductor or battery commodities. One research slot. Dedicated pages use shared panel renderer and preserve map zoom. Browser and IndexedDB migration not tested.

@@ -24,3 +24,9 @@ National economic accounts, budget and taxes, interest and bonds, export office,
 ## v0.5.0
 - Simplified Royal Council and USD presentation; internal FM accounting retained.
 - Corporate Empire deferred. Next: Diplomacy.
+
+## v0.6.0
+Eight bilateral partners; trade quotes, embargoes, aid and diplomatic costs integrated with public cash ledger. Historical timeline anchors, not dynamic foreign AI. Research and defence flags reserved for later releases. Next: technology and research. Browser testing outstanding.
+
+## 0.7.0
+Added research and gated facilities; full-width ministry pages and branch dependency diagrams. 31 automated tests passed. Browser validation pending.

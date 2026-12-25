@@ -34,3 +34,14 @@ test('price history tracks twelve months and metrics remain finite over 120 turn
 import {chooseDirection} from '../js/engine/government.js';
 test('national direction has cooldown and updates bounded political indicators',()=>{let s=chooseDirection(newState(),'welfare');assert.throws(()=>chooseDirection(s,'trade'));for(let i=0;i<6;i++)s=endMonth(s,i);assert.equal(chooseDirection(s,'trade').government.direction,'trade');assert.ok([s.approval,s.stability,s.government.support].every(n=>n>=0&&n<=100));});
 test('legacy government initializes automatically',()=>{let s=newState();delete s.government;s=endMonth(s,0);assert.equal(s.government.direction,'reconstruction');});
+
+import {diplomaticAction,tradeFactor} from '../js/engine/diplomacy.js';
+test('bilateral trade and cooldown',()=>{let s=newState();s=diplomaticAction(s,'nl','trade');assert.equal(tradeFactor(s,'nl'),.9);assert.throws(()=>diplomaticAction(s,'nl','visit'));});
+test('aid reconciles cash and is one-time',()=>{let s=newState();const before=s.treasury;s=diplomaticAction(s,'uk','aid');assert.equal(s.treasury,before+8000000);s=endMonth(s,s.turn);assert.equal(s.economy.last.aid,8000000);assert.equal(s.treasury,before+s.economy.last.balance+s.economy.last.borrowed-s.economy.last.repaid);assert.throws(()=>diplomaticAction({...s,turn:4},'uk','aid'));});
+test('embargo blocks bilateral orders',()=>{let s=diplomaticAction(newState(),'nl','embargo');assert.throws(()=>tradeFactor(s,'nl'));});
+test('world event recorded on closing historical month',()=>{let s=newState();s.date={year:1947,month:3};s=endMonth(s,s.turn);assert.equal(s.diplomacy.events.length,1);});
+import {startResearch,researchStatus,unlocked} from '../js/engine/research.js';
+import {TECH} from '../js/data/technology.js';
+test('research gates year, prerequisites and construction',()=>{let s=newState();assert.equal(researchStatus(s,'cnc'),'Future era');assert.throws(()=>startResearch(s,'cnc'));assert.throws(()=>build(s,16,'emsland'));s=startResearch(s,'diesel');assert.equal(s.treasury,192e6-600000);assert.throws(()=>startResearch(s,'grid'));for(let i=0;i<6;i++)s=endMonth(s,s.turn);assert.ok(unlocked(s,16));assert.ok(validate({version:SCHEMA,state:s}));s=build(s,16,'emsland');for(let i=0;i<9;i++)s=endMonth(s,s.turn);assert.ok(s.industry.plants.some(p=>p.recipe===16));assert.ok(Number.isFinite(s.annualGdp));assert.ok(Number.isFinite(s.unemployment));});
+test('research legacy migration and valid prerequisites',()=>{let s=newState();delete s.research;s=endMonth(s,0);assert.deepEqual(s.research.completed,[]);for(const t of TECH)for(const id of t[5])assert.ok(TECH.some(x=>x[0]===id));});
+test('farm technology improves output',()=>{let s=startResearch(newState(),'tractor');for(let i=0;i<7;i++)s=endMonth(s,s.turn);assert.ok(s.industry.report.find(r=>r.id===0).produced.grain>180);});
