@@ -8,3 +8,8 @@ assert.equal(age(s.monarch.born,{year:1946,month:7}),24);});
 test('duplicate turn rejected',()=>{const s=endMonth(newState(),0);assert.throws(()=>endMonth(s,0));});
 test('decision recorded once',()=>{const s=decide(decide(newState(),'un',1),'un',2);assert.equal(s.decisions.un.choice,1);});
 test('save validation',()=>{assert.ok(validate({version:SCHEMA,state:newState()}));assert.ok(!validate({version:9,state:newState()}));assert.ok(!validate(undefined));assert.ok(!validate({version:SCHEMA,state:{}}));});
+import {newIndustry,industrialMonth,transfer} from '../js/engine/industry.js';
+test('industry conserves stock and does not mutate input',()=>{const a=newIndustry(),b=industrialMonth(a);assert.equal(a.stocks.oldenburg.grain,100);assert.equal(b.stocks.oldenburg.grain,200);assert.ok(b.report.every(r=>r.rate>=0&&r.rate<=1));for(const stock of Object.values(b.stocks))assert.ok(Object.values(stock).every(n=>n>=0));});
+test('transfer conserves goods and rejects excess',()=>{const a=newIndustry(),b=transfer(a,'oldenburg','emsland','grain',20);assert.equal(b.stocks.oldenburg.grain,80);assert.equal(b.stocks.emsland.grain,120);assert.throws(()=>transfer(a,'oldenburg','emsland','grain',101));});
+test('legacy campaign gets industry on next turn',()=>{const s=newState();delete s.industry;assert.equal(endMonth(s,0).industry.report.length,15);});
+test('suspended plant produces nothing',()=>{const a=newIndustry();a.plants[0].enabled=false;assert.equal(industrialMonth(a).report.find(r=>r.id===0).rate,0);});

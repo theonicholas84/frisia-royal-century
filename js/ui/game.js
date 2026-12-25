@@ -1,3 +1,5 @@
+import {GOODS,RECIPES} from '../data/industry.js';
+import {newIndustry,transfer} from '../engine/industry.js';
 import {PROVINCES,CITIES,DISPATCHES,CABINET} from '../data/world.js';
 import {newState,endMonth,decide,age,monthlyGdp} from '../engine/game.js';
 import {load,save,validate} from '../save/storage.js';
@@ -8,13 +10,19 @@ const money=n=>'FM '+(n/1e6).toLocaleString('en',{maximumFractionDigits:1})+'m';
 const when=d=>MONTHS[d.month-1]+' '+d.year;
 const rows=a=>'<dl>'+a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>';
 const map=()=>`<svg id="map" role="group" aria-label="Political map of Frisia">
-<text x="180" y="30" class="sea">NORTH SEA</text><text x="0" y="260" class="abroad">NETHERLANDS</text><text x="20" y="130" class="abroad">Groningen</text>
+<rect x="-1000" y="-1000" width="2500" height="2500" fill="#e6dec8"/><path d="M-1000 -1000 H1500 V45 L420 55 395 90 345 95 340 60 270 55 180 60 120 90 110 135 65 125 -1000 100Z" fill="#a9c2cb"/><text x="180" y="30" class="sea">NORTH SEA</text><text x="0" y="260" class="abroad">NETHERLANDS</text><text x="20" y="130" class="abroad">Groningen</text>
 <circle cx="460" cy="216" r="3"/><text x="440" y="235" class="abroad">Bremen</text>
 ${PROVINCES.map(p=>`<polygon class="province" tabindex="0" role="button" data-p="${p.id}" points="${p.points}"><title>${p.name}</title></polygon><text class="pname" x="${p.label[0]}" y="${p.label[1]}">${p.name}</text>`).join('')}
 <polyline class="river" points="160,500 164,384 152,333 172,216 188,175 142,135 100,125"/><polyline class="river" points="342,198 370,150 395,95"/>
-${CITIES.map(([n,x,y])=>`<g class="city"><circle cx="${x}" cy="${y}" r="${n==='Aurich'?5:3}"/><text x="${x+7}" y="${y+4}">${n}</text></g>`).join('')}</svg>`;
+<polyline class="rail" points="142,129 190,171 180,216 158,333 164,384 310,456 342,198 322,81"/><polyline class="rail" points="114,411 164,384"/>${CITIES.map(([n,x,y])=>`<g class="city"><circle cx="${x}" cy="${y}" r="${n==='Aurich'?5:3}"/><text x="${x+7}" y="${y+4}">${n}</text></g>`).join('')}</svg>`;
+const qty=n=>Number(n).toLocaleString('en',{maximumFractionDigits:1});
+const goodsText=o=>Object.entries(o).map(([g,q])=>`${qty(q)} ${g}`).join(' · ')||'None';
+const stockTable=id=>rows(GOODS.filter(g=>g!=='electricity').map(g=>[g,qty(state.industry.stocks[id][g])]));
 function panel(){
-if(view.startsWith('p:')){const p=PROVINCES.find(p=>p.id===view.slice(2));return `<h2>${p.name}</h2><p>Province of the Kingdom of Frisia.</p><p class="note">Provincial economy is under development.</p>`;}
+if(view==='industry')return '<h2>Industrial Register</h2><p class="note">Pilot production model · opening stocks and recipes are fictional.</p>'+state.industry.plants.map(p=>{const r=state.industry.report.find(r=>r.id===p.id),recipe=RECIPES[p.id];return `<details><summary>${p.name} · ${r?Math.round(r.rate*100)+'%':'Pending'}</summary><p>${p.company} · ${p.region}</p><p>Inputs: ${goodsText(recipe[2])}</p><p>Outputs: ${goodsText(recipe[3])}</p>${r?`<p>Last output: ${goodsText(r.produced)}</p>`:''}<button data-plant="${p.id}">${p.enabled?'Suspend':'Resume'} production</button></details>`}).join('');
+if(view==='goods')return '<h2>Goods & Warehouses</h2><p class="note">Transfers are instant and free in this prototype. Electricity uses a national grid.</p><form id="transfer"><label>From<select name="from">'+PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</select></label><label>To<select name="to">'+PROVINCES.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'</select></label><label>Good<select name="good">'+GOODS.filter(g=>g!=='electricity').map(g=>`<option>${g}</option>`).join('')+'</select></label><label>Quantity<input name="qty" type="number" min="1" step="any" required value="10"></label><button type="submit">Transfer goods</button></form>'+PROVINCES.map(p=>`<details><summary>${p.name}</summary>${stockTable(p.id)}</details>`).join('');
+
+if(view.startsWith('p:')){const p=PROVINCES.find(p=>p.id===view.slice(2));return `<h2>${p.name}</h2><p>Province of the Kingdom of Frisia.</p><h3>Warehouse</h3>${stockTable(p.id)}`;}
 if(view==='office')return `<h2>Royal Office</h2><div class="seal">♛</div>`+rows([['Monarch',state.monarch.name],['Dynasty',state.monarch.dynasty],['Age',age(state.monarch.born,state.date)],['Capital',state.capital],['Turn',state.turn]])+'<h3>Chronicle</h3>'+(state.history.slice(-12).reverse().map(h=>`<p>${when(h.date)}: treasury ${money(h.treasury)}</p>`).join('')||'<p>The reign has just begun.</p>');
 if(view==='economy')return '<h2>National Economy</h2>'+rows([['Annual GDP',money(state.annualGdp)],['Monthly GDP',money(monthlyGdp(state))],['Treasury',money(state.treasury)],['Monthly revenue',money(state.cashFlow.revenue)],['Monthly expenditure',money(state.cashFlow.expenditure)],['National debt',money(state.debt)],['Exchange rate',state.fmPerUsd+' FM/USD']])+'<p class="note">Provisional figures.</p>';
 if(view==='dispatches')return '<h2>Official Dispatches</h2>'+DISPATCHES.map(d=>{const c=state.decisions[d.id];return `<details data-d="${d.id}"><summary>${d.title}${c?' ✓':''}</summary><p>${d.body}</p>${c?`<p><b>Recorded:</b> ${d.options[c.choice]}</p>`:d.options.map((o,i)=>`<button data-choice="${i}">${o}</button>`).join('')}</details>`}).join('');
@@ -35,22 +43,24 @@ m.onpointerup=m.onpointercancel=m.onpointerleave=e=>pts.delete(e.pointerId);
 m.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87);};
 const pick=e=>{const p=e.target.dataset.p;if(!p||(e.type==='click'&&moved>6))return;m.querySelectorAll('.province').forEach(x=>x.classList.toggle('sel',x.dataset.p===p));view='p:'+p;root.classList.add('show');render();};
 m.onclick=pick;m.onkeydown=e=>{if(e.key==='Enter')pick(e);};}
-function start(s){state=s;view='cabinet';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='';
+function start(s){state={...s,industry:s.industry||newIndustry()};view='cabinet';box=[0,0,500,540];dirty=false;menu.hidden=true;root.hidden=false;root.className='';
 root.innerHTML=`<header id="stats"></header>
-<nav>${[['map','Map'],['office','Royal Office'],['cabinet','Cabinet'],['economy','Economy'],['dispatches','Dispatches'],['save','Save'],['exit','Save & Exit']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</nav>
+<nav>${[['map','Map'],['office','Royal Office'],['cabinet','Cabinet'],['economy','Economy'],['industry','Industry'],['goods','Goods & Trade'],['dispatches','Dispatches'],['save','Save'],['exit','Save & Exit']].map(([a,l])=>`<button data-a="${a}">${l}</button>`).join('')}</nav>
 <section id="stage">${map()}<div class="zoom"><button data-a="in" aria-label="Zoom in">+</button><button data-a="out" aria-label="Zoom out">−</button></div><article id="paper"></article></section>
 <aside id="panel"></aside>
 <footer>${['Political','Economy','Infrastructure','Resources','Population','Military','Trade'].map((m,i)=>`<button ${i?'disabled title="Under development"':'class="on"'}>${m}</button>`).join('')}<span id="status" role="status"></span><button data-a="end">End Month ▸</button></footer>`;
 gestures();draw();render();}
 async function persist(){try{await save(state);dirty=false;cont.disabled=false;$('#status').textContent='Saved';return true;}catch{alert('The campaign could not be saved.');return false;}}
 root.onclick=async e=>{const b=e.target.closest('button');if(!b||(busy&&b.dataset.a==='end'))return;const {a,choice}=b.dataset;
-if(choice!==undefined){state=decide(state,b.closest('[data-d]').dataset.d,+choice);dirty=true;render();}
+if(b.dataset.plant!==undefined){const p=state.industry.plants.find(p=>p.id===+b.dataset.plant);p.enabled=!p.enabled;dirty=true;render();}
+else if(choice!==undefined){state=decide(state,b.closest('[data-d]').dataset.d,+choice);dirty=true;render();}
 else if(a==='end'){busy=true;b.disabled=true;state=endMonth(state,state.turn);dirty=true;render();$('#status').textContent=when(state.date);setTimeout(()=>{busy=false;b.disabled=false;},600);}
 else if(a==='in'||a==='out')zoom(a==='in'?.8:1.25);
 else if(a==='save')await persist();
 else if(a==='exit'){if(await persist()){root.hidden=true;menu.hidden=false;}}
 else if(a==='map')root.classList.remove('show');
 else if(a){view=a;root.classList.add('show');render();}};
+root.addEventListener('submit',e=>{if(e.target.id!=='transfer')return;e.preventDefault();const f=new FormData(e.target);try{state={...state,industry:transfer(state.industry,f.get('from'),f.get('to'),f.get('good'),Number(f.get('qty')))};dirty=true;render();$('#status').textContent='Goods transferred';}catch(err){alert(err.message);}});
 addEventListener('beforeunload',e=>{if(dirty&&!root.hidden)e.preventDefault();});
 $('#newGame').onclick=async()=>{let old;try{old=await load();}catch{}
 if(old&&!confirm('A saved campaign exists. Start anew and overwrite it?'))return;
